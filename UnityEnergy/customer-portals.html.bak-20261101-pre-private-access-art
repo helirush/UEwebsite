@@ -1,0 +1,2188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script src="passwords.js?v=20261101-private-access-ussi-1"></script>
+    <script src="hume_auth_bootstrap.js?v=20260701r2"></script>
+    <script src="hume_character_config.js?v=20261020-traveler-ready-1"></script>
+    <script src="clerk_voice_widget.js?v=20261020-traveler-ready-1"></script>
+    <script src="public_release_flags.js?v=20260901a"></script>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Private Access Center | Unity Energy</title>
+    <link rel="shortcut icon" href="favicon.ico">
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="icon" type="image/png" sizes="192x192" href="unity-icon-circle-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="unity-icon-circle-512.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="manifest" href="site.webmanifest">
+    <meta name="theme-color" content="#4f6d1f">
+    <style>
+        /* UE_BANNER_STRIP_REMOVED 2026-10-18: green top strip off; nav sits at top */
+        .banner-wrapper, .banner-content, .banner-prefix, .banner-sep { display: none !important; height: 0 !important; padding: 0 !important; margin: 0 !important; border: 0 !important; }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+            line-height: 1.6;
+            color: rgba(58, 66, 48, 1);
+            background: linear-gradient(180deg, rgba(245, 242, 233, 1) 0%, rgba(242, 239, 229, 1) 100%);
+        }
+        .banner-wrapper {
+            width: 100%;
+            background: linear-gradient(135deg, rgba(49, 65, 0, 1) 0%, rgba(70, 95, 20, 1) 100%);
+            padding: 14px 20px;
+            text-align: center;
+        }
+        .banner-content {
+            color: rgba(250, 240, 160, 1);
+            font-size: 1.08em;
+            font-weight: 600;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .banner-prefix {
+            letter-spacing: 2px;
+        }
+        .banner-sep {
+            margin: 0 6px;
+            opacity: 0.9;
+        }
+        .banner-content .detail {
+            font-size: 0.84em;
+            font-weight: 400;
+            font-style: italic;
+            letter-spacing: 0.4px;
+            margin-left: 7px;
+        }
+        .nav-tabs-container {
+            background: rgba(246, 246, 241, 0.96);
+            padding: 14px 0 24px;
+            border-bottom: 1px solid rgba(216, 209, 190, 0.74);
+        }
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 12px 14px;
+            flex-wrap: wrap;
+            max-width: none;
+            margin: 0 auto;
+            padding: 0;
+        }
+        .nav-tabs > a {
+            position: relative;
+        }
+        .nav-tabs > a:first-child::before,
+        .nav-tabs > a + a::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            width: 2px;
+            height: 18px;
+            transform: translateY(-50%);
+            background: rgba(60, 79, 46, 0.84);
+            pointer-events: none;
+        }
+        @media (min-width: 1101px) {
+            .nav-tabs {
+                display: flex;
+                flex-wrap: nowrap;
+                justify-content: space-between;
+                align-items: center;
+                gap: 0;
+                width: min(95%, 1760px);
+                max-width: calc(100% - 24px);
+            }
+            .nav-tabs > a {
+                width: auto;
+                flex: 0 0 auto;
+            }
+            .nav-tabs > a:first-child,
+            .nav-tabs > a + a {
+                border-left: 2px solid rgba(60, 79, 46, 0.84);
+                padding-left: clamp(14px, 1vw, 20px);
+                margin-left: 0;
+            }
+            .nav-tabs > a:first-child::before,
+            .nav-tabs > a + a::before {
+                content: none;
+            }
+            .nav-tab-portal,
+            .nav-tab-maxwellian {
+                justify-content: center;
+                width: auto;
+                min-width: 0;
+                padding: 7px 10px 7px 12px;
+                font-size: clamp(0.73rem, 0.88vw, 0.95rem);
+                letter-spacing: 0.1em;
+                white-space: nowrap;
+            }
+        }
+        .nav-tab-portal,
+        .nav-tab-maxwellian {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 40px;
+            min-width: 0;
+            padding: 8px 10px 8px 18px;
+            border-radius: 16px;
+            font-size: clamp(0.75rem, 0.95vw, 0.95rem);
+            font-weight: 700;
+            text-decoration: none;
+            border: 1px solid transparent;
+            letter-spacing: 0.11em;
+            text-transform: uppercase;
+            transition: color 0.22s ease, border-color 0.24s ease, background-color 0.24s ease, box-shadow 0.24s ease, transform 0.2s ease;
+            cursor: pointer;
+            color: rgba(46, 74, 31, 0.94);
+            background-color: transparent;
+            background-image: none;
+            background-size: 100% 100%;
+            background-position: 0% 0%;
+            box-shadow: none;
+            white-space: nowrap;
+        }
+        .nav-tab-portal::after,
+        .nav-tab-maxwellian::after {
+            content: none;
+        }
+        .nav-tab-maxwellian {
+            color: rgba(118, 88, 24, 0.98);
+            font-weight: 800;
+            border-color: rgba(201, 166, 72, 0.52);
+            background-image: linear-gradient(180deg, rgba(248, 238, 208, 0.78) 0%, rgba(236, 219, 176, 0.78) 100%);
+        }
+        .nav-tab-portal:hover,
+        .nav-tab-maxwellian:hover {
+            border-color: rgba(98, 123, 69, 0.72);
+            background-color: rgba(216, 227, 199, 0.92);
+            background-image: linear-gradient(180deg, rgba(236, 242, 226, 0.96) 0%, rgba(196, 214, 174, 0.92) 100%);
+            color: rgba(48, 71, 35, 0.98);
+            box-shadow: 0 6px 14px rgba(50, 67, 32, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.62);
+            transform: translateY(-1px);
+        }
+        .nav-tab-portal.active,
+        .nav-tab-maxwellian.active {
+            border-color: rgba(63, 94, 39, 0.98);
+            background-color: rgba(37, 63, 25, 0.99);
+            background-image: linear-gradient(180deg, rgba(76, 110, 52, 0.99) 0%, rgba(39, 65, 27, 0.99) 58%, rgba(57, 85, 39, 0.99) 100%);
+            color: rgba(250, 240, 160, 0.98);
+            box-shadow: 0 10px 18px rgba(34, 49, 22, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(18, 33, 12, 0.42);
+            transform: translateY(-1px);
+        }
+        .nav-tab-portal:active,
+        .nav-tab-maxwellian:active {
+            transform: translateY(0);
+        }
+        @media (max-width: 1100px) {
+            .nav-tabs {
+                gap: 8px 10px;
+                padding: 0 10px;
+            }
+            .nav-tabs > a:first-child::before,
+            .nav-tabs > a + a::before {
+                content: none;
+            }
+        }
+        .portal-shell {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 26px 24px 36px;
+        }
+        .portal-heading {
+            text-align: center;
+            color: rgba(49, 65, 0, 1);
+            font-size: 2.05em;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+        .welcome-text {
+            text-align: center;
+            color: rgba(64, 79, 34, 1);
+            max-width: 960px;
+            margin: 0 auto 22px;
+            font-size: 1.03em;
+        }
+        .portal-container {
+            position: relative;
+            width: 100vw;
+            margin-left: calc(-50vw + 50%);
+            margin-right: calc(-50vw + 50%);
+            margin-top: 0;
+            margin-bottom: 0;
+            cursor: pointer;
+            border-radius: 0;
+            overflow: hidden;
+            box-shadow: none;
+            border: none;
+        }
+        .portal-image {
+            width: 100%;
+            height: 670px;
+            object-fit: cover;
+            display: block;
+            filter: brightness(1) saturate(1);
+            transition: filter 0.2s ease;
+        }
+        .portal-container:hover .portal-image {
+            filter: brightness(1.08) saturate(1.05);
+        }
+        .portal-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .portal-button {
+            background: radial-gradient(circle at 50% 46%, rgba(149, 188, 49, 0.24) 0%, rgba(97, 132, 28, 0.62) 54%, rgba(40, 56, 8, 0.86) 100%);
+            color: rgba(236, 245, 214, 0.98);
+            border-radius: 50%;
+            border: 3px solid rgba(170, 208, 74, 0.92);
+            box-shadow: 0 0 36px rgba(155, 196, 54, 0.48), inset 0 0 28px rgba(0,0,0,0.42);
+            font-size: 2.1em;
+            font-weight: 700;
+            line-height: 1.2;
+            width: 400px;
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            padding: 0;
+        }
+        .portal-container:hover .portal-button {
+            box-shadow: 0 0 60px rgba(178, 210, 53, 0.9), inset 0 0 20px rgba(178,210,53,0.35);
+            transform: scale(1.04);
+        }
+        .portal-button .title {
+            font-size: 1.2em;
+            margin: 0;
+            line-height: 1.04;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.62);
+        }
+        .portal-button .subtitle {
+            font-size: 0.75em;
+            margin: 0;
+            padding: 12px 12px 0;
+            color: rgba(247, 251, 237, 0.99);
+            text-shadow: 0 2px 5px rgba(0,0,0,0.68);
+            letter-spacing: 0.4px;
+        }
+        .portal-button .subtitle1 {
+            font-size: 0.72em;
+            margin: 0 0 4px;
+            letter-spacing: 0.5px;
+            color: rgba(227, 241, 190, 0.98);
+            text-shadow: 0 1px 4px rgba(0,0,0,0.62);
+        }
+        @media (max-width: 900px) {
+            .portal-image {
+                height: 620px;
+            }
+            .portal-button {
+                width: 320px;
+                height: 320px;
+                font-size: 1.75em;
+            }
+            .portal-button .title {
+                font-size: 1em;
+            }
+            .portal-button .subtitle {
+                font-size: 0.64em;
+            }
+            .portal-button .subtitle1 {
+                font-size: 0.62em;
+            }
+        }
+        @media (max-width: 640px) {
+            .portal-shell {
+                padding: 20px 14px 30px;
+            }
+            .portal-image {
+                height: 500px;
+            }
+            .portal-button {
+                width: 240px;
+                height: 240px;
+                font-size: 1.35em;
+            }
+        }
+        @media (max-width: 580px) {
+            .banner-content {
+                font-size: 1.02em;
+                letter-spacing: 0.7px;
+                line-height: 1.35;
+            }
+            .banner-content .detail {
+                display: none;
+            }
+        }
+        .login-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 15% 10%, rgba(129, 168, 62, 0.32) 0%, rgba(14, 20, 10, 0.9) 40%, rgba(7, 10, 6, 0.95) 100%);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+            padding: 20px;
+        }
+        .login-modal.active {
+            display: flex;
+        }
+        .login-modal-content {
+            background: linear-gradient(150deg, rgba(250, 247, 239, 0.99) 0%, rgba(236, 229, 209, 0.99) 38%, rgba(218, 207, 178, 0.99) 100%);
+            border-radius: 24px;
+            padding: 24px 22px 20px;
+            width: min(98vw, 1480px);
+            max-height: min(94vh, 960px);
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 30px 80px rgba(8, 12, 6, 0.68), 0 14px 32px rgba(50, 72, 33, 0.24);
+            border: 2px solid rgba(90, 122, 50, 0.52);
+        }
+        .login-modal-intro {
+            margin: 0 0 16px;
+            padding-right: 42px;
+            text-align: center;
+        }
+        .login-modal-intro h2 {
+            color: rgba(48, 70, 32, 0.98);
+            font-size: clamp(1.55rem, 2.6vw, 2.05rem);
+            font-weight: 700;
+            margin-bottom: 6px;
+            line-height: 1.1;
+        }
+        .login-modal-intro p {
+            color: rgba(76, 95, 57, 0.98);
+            font-size: clamp(0.9rem, 1.2vw, 1.02rem);
+            font-weight: 600;
+            line-height: 1.4;
+            max-width: 46rem;
+            margin: 0 auto;
+        }
+        .portal-access-grid {
+            display: grid;
+            /* Partner | Customer (wider) | Investor — equal outer lanes, roomy center */
+            grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.35fr) minmax(0, 0.9fr);
+            gap: 14px;
+            align-items: stretch;
+        }
+        .portal-access-panel {
+            position: relative;
+            background: linear-gradient(165deg, rgba(252, 250, 243, 0.98) 0%, rgba(236, 229, 209, 0.96) 100%);
+            border: 1.5px solid rgba(104, 132, 68, 0.42);
+            border-radius: 18px;
+            padding: 16px 14px 14px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 8px 18px rgba(40, 56, 24, 0.08);
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .portal-access-panel.customer-panel {
+            padding: 18px 16px 16px;
+            border-color: rgba(88, 120, 55, 0.55);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.62), 0 10px 22px rgba(40, 56, 24, 0.12);
+        }
+        .portal-access-panel.partner-panel {
+            border-color: rgba(70, 110, 130, 0.46);
+            background: linear-gradient(165deg, rgba(244, 249, 248, 0.98) 0%, rgba(220, 232, 228, 0.94) 100%);
+        }
+        .portal-access-panel.investor-panel {
+            border-color: rgba(150, 122, 48, 0.48);
+            background: linear-gradient(165deg, rgba(252, 247, 232, 0.98) 0%, rgba(236, 223, 186, 0.94) 100%);
+        }
+        .portal-access-panel .login-header {
+            margin-bottom: 10px;
+            padding-right: 0;
+            text-align: left;
+        }
+        .portal-access-panel .login-header h2 {
+            font-size: clamp(1.12rem, 1.55vw, 1.42rem);
+            margin-bottom: 6px;
+        }
+        .portal-access-panel.customer-panel .login-header h2 {
+            font-size: clamp(1.28rem, 1.9vw, 1.62rem);
+        }
+        .portal-access-panel .login-header p {
+            font-size: clamp(0.8rem, 1vw, 0.92rem);
+            font-weight: 560;
+        }
+        .portal-access-panel.customer-panel .login-header p {
+            font-size: clamp(0.86rem, 1.1vw, 0.96rem);
+        }
+        .portal-access-panel .login-brand-row {
+            justify-content: flex-start;
+            margin-bottom: 8px;
+        }
+        .portal-access-panel .login-section-title {
+            margin-top: 8px;
+            font-size: 0.78rem;
+        }
+        .portal-access-panel .login-btn {
+            font-size: clamp(0.82rem, 1vw, 0.96rem);
+            letter-spacing: 0.06em;
+            padding: 12px 10px;
+            margin-top: auto;
+        }
+        .portal-access-panel.customer-panel .login-btn {
+            font-size: clamp(0.92rem, 1.15vw, 1.05rem);
+            letter-spacing: 0.08em;
+            padding: 14px 12px;
+        }
+        .portal-access-panel .dev-mode-notice {
+            font-size: 0.78rem;
+            margin-top: 10px;
+        }
+        .portal-access-panel .login-form {
+            display: flex;
+            flex-direction: column;
+            flex: 1 1 auto;
+            min-height: 0;
+        }
+        .code-access-input {
+            letter-spacing: 0.08em;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+        }
+        .login-modal-content::before {
+            content: '';
+            position: absolute;
+            inset: 10px;
+            border-radius: 18px;
+            border: 1px solid rgba(98, 132, 55, 0.32);
+            pointer-events: none;
+        }
+        .close-login {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 36px;
+            height: 36px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            border: 1px solid rgba(94, 120, 62, 0.4);
+            background: rgba(245, 239, 222, 0.94);
+            color: rgba(57, 79, 38, 0.9);
+            font-size: 1.45em;
+            cursor: pointer;
+            transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+        }
+        .close-login:hover {
+            border-color: rgba(112, 142, 75, 0.66);
+            background: rgba(236, 244, 219, 0.98);
+            color: rgba(44, 66, 30, 1);
+        }
+        .login-header {
+            margin-bottom: 20px;
+            padding-right: 42px;
+        }
+        .login-brand-row {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            color: rgba(49, 72, 48, 0.98);
+        }
+        .login-brand-logo {
+            width: 34px;
+            height: 34px;
+            display: inline-block;
+            flex: 0 0 auto;
+        }
+        .login-brand-logo .ue-ring,
+        .login-brand-logo .ue-u,
+        .login-brand-logo .ue-e {
+            fill: none;
+            stroke: currentColor;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .login-brand-logo .ue-ring {
+            stroke-width: 3.5;
+            opacity: 0.98;
+        }
+        .login-brand-logo .ue-u,
+        .login-brand-logo .ue-e {
+            stroke-width: 3.5;
+        }
+        .login-brand-kicker {
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: rgba(118, 88, 24, 0.98);
+        }
+        .login-header h2 {
+            color: rgba(48, 70, 32, 0.98);
+            font-size: clamp(1.75rem, 3.2vw, 2.45rem);
+            font-weight: 700;
+            margin-bottom: 8px;
+            line-height: 1.06;
+        }
+        .login-header p {
+            color: rgba(76, 95, 57, 0.98);
+            font-size: clamp(0.96rem, 1.4vw, 1.12rem);
+            font-weight: 600;
+            line-height: 1.45;
+        }
+        .login-section-title {
+            margin: 18px 0 10px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: rgba(58, 84, 36, 0.95);
+        }
+        .required-asterisk {
+            color: rgba(146, 40, 35, 0.95);
+            margin-left: 2px;
+            font-weight: 800;
+        }
+        .required-fields-note {
+            margin: -4px 0 10px;
+            font-size: 0.78rem;
+            color: rgba(92, 108, 72, 0.92);
+            font-style: italic;
+        }
+        .visitor-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+        .login-helper-text {
+            margin-top: -4px;
+            margin-bottom: 10px;
+            font-size: 0.82rem;
+            color: rgba(82, 100, 60, 0.9);
+            font-style: italic;
+        }
+        .login-field-label {
+            display: block;
+            margin: 2px 0 6px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: rgba(67, 92, 45, 0.95);
+        }
+        .login-divider {
+            margin: 14px 0 4px;
+            height: 1px;
+            border: none;
+            background: linear-gradient(90deg, rgba(101, 129, 67, 0.08) 0%, rgba(101, 129, 67, 0.52) 50%, rgba(101, 129, 67, 0.08) 100%);
+        }
+        .visitor-optin {
+            margin: 4px 0 14px;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            justify-content: flex-start;
+            text-align: left;
+            color: rgba(59, 76, 43, 0.96);
+            font-size: 0.95rem;
+            line-height: 1.35;
+            font-weight: 500;
+        }
+        .visitor-optin input[type="checkbox"] {
+            width: 18px !important;
+            min-width: 18px;
+            max-width: 18px;
+            height: 18px !important;
+            padding: 0 !important;
+            margin: 2px 0 0 0;
+            border-radius: 4px;
+            border: 1px solid rgba(121, 146, 85, 0.85);
+            background: rgba(255, 255, 255, 0.96);
+            flex: 0 0 18px;
+            margin-top: 2px;
+            accent-color: rgba(79, 116, 43, 0.95);
+        }
+        .visitor-optin-copy {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+        .login-form input,
+        .login-form select {
+            width: 100%;
+            padding: 14px 16px;
+            margin-bottom: 12px;
+            border: 1.5px solid rgba(140, 157, 112, 0.84);
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.94);
+            color: rgba(50, 62, 45, 0.98);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+        .login-form select {
+            appearance: none;
+            background-image:
+                linear-gradient(45deg, transparent 50%, rgba(75, 99, 48, 0.9) 50%),
+                linear-gradient(135deg, rgba(75, 99, 48, 0.9) 50%, transparent 50%);
+            background-position:
+                calc(100% - 18px) calc(50% - 2px),
+                calc(100% - 12px) calc(50% - 2px);
+            background-size: 6px 6px, 6px 6px;
+            background-repeat: no-repeat;
+            padding-right: 34px;
+        }
+        .login-form input::placeholder {
+            color: rgba(115, 127, 101, 0.9);
+        }
+        .login-form input:focus,
+        .login-form select:focus {
+            outline: none;
+            border-color: rgba(99, 129, 63, 0.86);
+            box-shadow: 0 0 0 3px rgba(160, 190, 118, 0.26);
+            background: rgba(252, 255, 247, 0.98);
+            color: rgba(50, 62, 45, 0.98);
+        }
+        .login-error {
+            display: none;
+            background: rgba(170, 70, 62, 0.12);
+            color: rgba(126, 37, 31, 0.98);
+            padding: 10px 12px;
+            border: 1px solid rgba(170, 70, 62, 0.34);
+            border-radius: 10px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        .login-btn {
+            width: 100%;
+            padding: 16px 16px;
+            background: linear-gradient(180deg, rgba(60, 95, 41, 0.98) 0%, rgba(28, 49, 17, 0.99) 52%, rgba(60, 95, 41, 0.98) 100%);
+            color: rgba(241, 247, 227, 0.98);
+            border: 1px solid rgba(123, 156, 83, 0.72);
+            border-radius: 12px;
+            font-size: clamp(1.05rem, 1.5vw, 1.32rem);
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.11em;
+        }
+        .login-btn:hover {
+            border-color: rgba(154, 186, 108, 0.88);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(32, 49, 21, 0.3);
+        }
+        .dev-mode-notice {
+            text-align: center;
+            color: rgba(96, 112, 70, 0.88);
+            font-size: 0.95rem;
+            margin-top: 12px;
+            font-style: italic;
+        }
+        @media (max-width: 1180px) {
+            .portal-access-grid {
+                grid-template-columns: 1fr;
+            }
+            .login-modal-content {
+                width: min(96vw, 720px);
+            }
+        }
+        @media (max-width: 780px) {
+            .login-modal-content {
+                padding: 24px 16px 18px;
+                border-radius: 18px;
+            }
+            .login-modal-content::before {
+                inset: 8px;
+            }
+            .visitor-grid {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+            .login-header,
+            .login-modal-intro {
+                padding-right: 34px;
+            }
+        }
+        footer {
+            background: linear-gradient(135deg, rgba(49, 65, 0, 1) 0%, rgba(70, 95, 20, 1) 100%);
+            color: rgba(250, 240, 160, 1);
+            text-align: center;
+            padding: 30px;
+            margin-top: 24px;
+        }
+    
+        /* ===== UE STANDARD FOOTER 20261018 — sitewide parity with Home ===== */
+        footer.ue-site-footer-home,
+        footer.ue-standard-footer,
+        footer {
+            position: relative !important;
+            display: block !important;
+            width: 100% !important;
+            box-sizing: border-box !important;
+            background: linear-gradient(135deg, rgba(49, 65, 0, 1) 0%, rgba(70, 95, 20, 1) 100%) !important;
+            color: rgba(250, 240, 160, 1) !important;
+            text-align: left !important;
+            padding: 10px 18px !important;
+            margin: 0 !important;
+            border: 0 !important;
+        }
+        footer .footer-rail {
+            width: min(1600px, calc(100% - 16px));
+            margin: 0 auto;
+            display: grid !important;
+            grid-template-columns: minmax(220px, 1fr) minmax(420px, 2fr) minmax(240px, 1fr);
+            align-items: center;
+            gap: 8px 16px;
+        }
+        footer .footer-copy,
+        footer .footer-tagline {
+            margin: 0 !important;
+            font-size: clamp(0.7rem, 0.9vw, 0.86rem) !important;
+            line-height: 1.3 !important;
+            color: rgba(250, 240, 160, 1) !important;
+        }
+        footer .footer-copy {
+            text-align: left !important;
+            justify-self: start;
+            white-space: nowrap !important;
+        }
+        footer .footer-tagline {
+            text-align: center !important;
+            justify-self: center;
+            white-space: nowrap !important;
+            max-width: none !important;
+            width: max-content !important;
+            color: rgba(250, 240, 160, 0.95) !important;
+        }
+        footer .footer-unity-audio-controls,
+        footer .footer-unity-audio-controls {
+            justify-self: end;
+            display: inline-flex !important;
+            align-items: center;
+            gap: 8px;
+            margin: 0 !important;
+            position: static !important;
+            right: auto !important;
+            top: auto !important;
+            left: auto !important;
+            transform: none !important;
+        }
+        footer .footer-unity-audio-label,
+        footer .footer-unity-audio-label {
+            font-size: 0.72rem !important;
+            letter-spacing: 0.06em !important;
+            text-transform: uppercase !important;
+            color: rgba(250, 240, 160, 0.95) !important; /* same gold as copyright */
+            font-weight: 700 !important;
+        }
+        footer .footer-unity-audio-toggle-btn,
+        footer .footer-unity-audio-toggle-btn {
+            appearance: none !important;
+            border: 1px solid rgba(250, 240, 160, 0.62) !important;
+            background: rgba(40, 55, 20, 0.35) !important;
+            color: rgba(250, 240, 160, 0.98) !important; /* gold text, not white */
+            border-radius: 999px !important;
+            padding: 4px 12px !important;
+            font-size: 0.72rem !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.04em !important;
+            cursor: pointer !important;
+        }
+        footer .footer-unity-audio-toggle-btn:hover,
+        footer .footer-unity-audio-toggle-btn[aria-pressed="true"],
+        footer .footer-unity-audio-toggle-btn:hover,
+        footer .footer-unity-audio-toggle-btn[aria-pressed="true"] {
+            background: rgba(70, 95, 25, 0.85) !important;
+            border-color: rgba(250, 240, 160, 0.9) !important;
+            color: rgba(255, 248, 210, 1) !important;
+        }
+        @media (max-width: 980px) {
+            footer .footer-rail {
+                grid-template-columns: 1fr !important;
+                justify-items: center !important;
+                gap: 8px !important;
+            }
+            footer .footer-copy,
+            footer .footer-tagline {
+                text-align: center !important;
+                white-space: normal !important;
+                width: auto !important;
+                justify-self: center !important;
+            }
+            footer .footer-unity-audio-controls,
+            footer .footer-unity-audio-controls {
+                justify-self: center !important;
+            }
+        }
+        /* ===== /UE STANDARD FOOTER 20261018 ===== */
+
+    
+        /* ===== UE FOOTER GUIDE WIDTH 20261018v3 — fit under page guide line (Home perfect) ===== */
+        html body footer.ue-standard-footer,
+        html body footer.ue-site-footer-home,
+        html body footer {
+            position: relative !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            left: auto !important;
+            right: auto !important;
+            box-sizing: border-box !important;
+            padding: 14px 0 !important; /* vertical only; horizontal from rail */
+            min-height: 0 !important;
+            background: linear-gradient(135deg, rgba(49, 65, 0, 1) 0%, rgba(70, 95, 20, 1) 100%) !important;
+            color: rgba(250, 240, 160, 1) !important;
+            text-align: left !important;
+            border: 0 !important;
+            overflow: visible !important;
+            z-index: 40 !important;
+        }
+        /* Rail matches Home guide line / CTA width family */
+        html body footer .footer-rail {
+            width: min(1980px, calc(95% - clamp(28px, 4vw, 96px))) !important;
+            max-width: min(1980px, calc(95% - clamp(28px, 4vw, 96px))) !important;
+            margin: 0 auto !important;
+            padding: 0 4px !important;
+            display: grid !important;
+            grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.8fr) minmax(0, 1.1fr) !important;
+            align-items: center !important;
+            column-gap: clamp(12px, 1.5vw, 28px) !important;
+            box-sizing: border-box !important;
+        }
+        html body footer .footer-copy,
+        html body footer .footer-tagline,
+        html body footer p.footer-copy,
+        html body footer p.footer-tagline,
+        html body footer p {
+            margin: 0 !important;
+            padding: 0 !important;
+            font-size: clamp(0.78rem, 0.95vw, 0.9rem) !important;
+            line-height: 1.3 !important;
+            font-weight: 500 !important;
+            color: rgba(250, 240, 160, 1) !important;
+        }
+        html body footer .footer-copy {
+            text-align: left !important;
+            justify-self: start !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            max-width: 100% !important;
+        }
+        html body footer .footer-tagline {
+            text-align: center !important;
+            justify-self: center !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            max-width: 100% !important;
+            width: auto !important;
+        }
+        html body footer .footer-unity-audio-controls,
+        html body footer .footer-unity-intro-controls {
+            justify-self: end !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+            margin: 0 !important;
+            position: static !important;
+            transform: none !important;
+            flex-wrap: nowrap !important;
+            max-width: 100% !important;
+        }
+        html body footer .footer-unity-audio-label,
+        html body footer .footer-unity-intro-label {
+            font-size: clamp(0.72rem, 0.88vw, 0.84rem) !important;
+            letter-spacing: 0.06em !important;
+            text-transform: uppercase !important;
+            font-weight: 700 !important;
+            color: rgba(250, 240, 160, 1) !important;
+            white-space: nowrap !important;
+        }
+        html body footer .footer-unity-audio-toggle-btn,
+        html body footer .footer-unity-intro-toggle-btn,
+        html body footer #unityIntroToggleBtn,
+        html body footer #unityIntroResetBtn {
+            appearance: none !important;
+            border: 1px solid rgba(250, 240, 160, 0.7) !important;
+            background: rgba(35, 50, 18, 0.4) !important;
+            color: rgba(250, 240, 160, 1) !important;
+            border-radius: 999px !important;
+            padding: 5px 12px !important;
+            font-size: clamp(0.72rem, 0.88vw, 0.84rem) !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.04em !important;
+            min-height: 30px !important;
+            line-height: 1.15 !important;
+            white-space: nowrap !important;
+            cursor: pointer !important;
+        }
+        html body footer .footer-unity-audio-toggle-btn:hover,
+        html body footer .footer-unity-audio-toggle-btn[aria-pressed="true"],
+        html body footer .footer-unity-intro-toggle-btn:hover,
+        html body footer .footer-unity-intro-toggle-btn[aria-pressed="true"],
+        html body footer #unityIntroToggleBtn:hover,
+        html body footer #unityIntroResetBtn:hover {
+            background: rgba(70, 95, 25, 0.9) !important;
+            border-color: rgba(255, 248, 210, 0.95) !important;
+            color: rgba(255, 248, 210, 1) !important;
+        }
+        @media (max-width: 1100px) {
+            html body footer { padding: 12px 14px !important; }
+            html body footer .footer-rail {
+                width: calc(100% - 16px) !important;
+                max-width: calc(100% - 16px) !important;
+                grid-template-columns: 1fr !important;
+                justify-items: center !important;
+            }
+            html body footer .footer-copy,
+            html body footer .footer-tagline {
+                text-align: center !important;
+                white-space: normal !important;
+            }
+            html body footer .footer-unity-audio-controls { justify-self: center !important; }
+        }
+
+        /* ===== PRIVATE ACCESS CENTER 20261101 ===== */
+        .private-access-kicker {
+            margin: 0 0 6px;
+            text-align: center;
+            letter-spacing: 0.22em;
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: rgba(118, 88, 24, 0.95);
+            text-transform: uppercase;
+        }
+        .private-access-subhead {
+            margin: -4px 0 14px;
+            text-align: center;
+            font-size: 1.05rem;
+            font-weight: 650;
+            color: rgba(47, 74, 31, 0.88);
+            letter-spacing: 0.04em;
+        }
+        .private-access-shell {
+            position: relative;
+        }
+        .private-access-shell::before {
+            content: '';
+            position: absolute;
+            inset: -20px -8% auto;
+            height: 220px;
+            pointer-events: none;
+            z-index: 0;
+            background:
+                radial-gradient(ellipse 60% 80% at 15% 40%, rgba(201,166,72,0.16), transparent 70%),
+                radial-gradient(ellipse 55% 70% at 85% 30%, rgba(79,109,31,0.18), transparent 68%);
+        }
+        .private-access-shell > * { position: relative; z-index: 1; }
+        .audience-selector {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 4px 0 16px;
+        }
+        .audience-chip {
+            border-radius: 999px;
+            border: 1px solid rgba(63, 94, 39, 0.35);
+            background: rgba(255,255,255,0.72);
+            color: rgba(47, 74, 31, 0.92);
+            font-weight: 750;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-size: 0.78rem;
+            padding: 10px 16px;
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .audience-chip:hover {
+            border-color: rgba(63, 94, 39, 0.7);
+            background: rgba(216, 227, 199, 0.92);
+        }
+        .audience-chip.is-active {
+            color: rgba(250, 240, 160, 0.98);
+            border-color: rgba(39, 65, 27, 0.95);
+            background: linear-gradient(180deg, rgba(76, 110, 52, 0.99) 0%, rgba(39, 65, 27, 0.99) 100%);
+            box-shadow: 0 8px 16px rgba(34, 49, 22, 0.28);
+        }
+        .audience-chip:focus-visible {
+            outline: 3px solid rgba(201, 166, 72, 0.75);
+            outline-offset: 2px;
+        }
+        .portal-access-grid[data-active-audience] {
+            grid-template-columns: 1fr;
+        }
+        .portal-access-panel[hidden] {
+            display: none !important;
+        }
+        /* ===== /PRIVATE ACCESS CENTER 20261101 ===== */
+
+        /* ===== /UE FOOTER GUIDE WIDTH 20261018v3 ===== */
+
+    </style>
+<!-- UE-SEO-FOUNDATION-START -->
+    <meta name="description" content="Unity Energy Private Access Center — Partner, Customer, and Investor gateways. Authorized access only.">
+    <meta name="robots" content="index,follow,max-image-preview:large">
+    <link rel="canonical" href="https://unityenergy.com/UnityEnergy/customer-portals.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Unity Energy">
+    <meta property="og:title" content="Private Access Center | Unity Energy">
+    <meta property="og:description" content="Unity Energy Private Access Center — Partner, Customer, and Investor gateways. Authorized access only.">
+    <meta property="og:url" content="https://unityenergy.com/UnityEnergy/customer-portals.html">
+    <meta property="og:image" content="https://unityenergy.com/UnityEnergy/assets/images/unity-icon-circle-512.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Private Access Center | Unity Energy">
+    <meta name="twitter:description" content="Unity Energy Private Access Center — Partner, Customer, and Investor gateways. Authorized access only.">
+    <!-- UE-SEO-FOUNDATION-END -->
+</head>
+<body>
+    <div class="nav-tabs-container">
+        <div class="nav-tabs">
+            <a href="index.html" class="nav-tab-portal">Unity Home</a>
+            <a href="about-unity.html" class="nav-tab-portal">About Unity</a>
+            <a href="our-systems.html" class="nav-tab-portal">Our Systems</a>
+            <a href="products-services.html" class="nav-tab-portal">Products and Services</a>
+            <a href="electrical-energy-story.html" class="nav-tab-portal">Energy Field Story</a>
+            <a href="customer-portals.html" class="nav-tab-portal active">Private Access</a>
+            <a href="maxwellian.html" class="nav-tab-maxwellian">Maxwellian Library</a>
+            <a href="contact-us.html" class="nav-tab-portal">Contact Us</a>
+        </div>
+    </div>
+    <main class="portal-shell private-access-shell">
+        <p class="private-access-kicker">UNITY ENERGY</p>
+        <h1 class="portal-heading">Private Access Center</h1>
+        <p class="private-access-subhead">Your Gateway to Unity Energy</p>
+        <p class="welcome-text">
+            Choose Partner, Customer, or Investor access. Partner and Investor lanes open by private six-digit code only.
+            Customer access uses business email routing for recognized organizations, or a visitor profile for approved exploration materials.
+        </p>
+        <div class="portal-container" onclick="openLoginModal(event)">
+            <img src="UnityPortalButton.png" alt="Unity Energy Portal" class="portal-image">
+            <div class="portal-overlay">
+                <div class="portal-button">
+                    <div class="subtitle1">INDUSTRIAL</div>
+                    <div class="title">480V-3ph</div>
+                    <div class="title">ENERGY FIELD</div>
+                    <div class="title">BEHAVIOR</div>
+                    <div class="subtitle">select to enter</div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <div class="login-modal" id="loginModal" onclick="closeLoginModal()">
+        <div class="login-modal-content" onclick="event.stopPropagation()">
+            <button class="close-login" onclick="closeLoginModal()">✕</button>
+            <div class="login-modal-intro">
+                <div class="login-brand-row">
+                    <svg class="login-brand-logo" viewBox="0 0 72 72" focusable="false" aria-hidden="true">
+                        <circle class="ue-ring" cx="36" cy="36" r="30"></circle>
+                        <path class="ue-u" d="M16.8 27.8v9.4c0 4.2 3.4 7.6 7.6 7.6h2c4.2 0 7.6-3.4 7.6-7.6v-9.4"></path>
+                        <path class="ue-e" d="M41.2 27.8h13.8"></path>
+                        <path class="ue-e" d="M41.2 36.3h13.8"></path>
+                        <path class="ue-e" d="M41.2 44.8h13.8"></path>
+                    </svg>
+                    <span class="login-brand-kicker">Unity Energy</span>
+                </div>
+                <h2>Private Access Center</h2>
+                <p>Select an audience. Only the selected form is shown. Partner and Investor use private six-digit codes. Customer uses business email and profile controls.</p>
+            </div>
+            <div class="audience-selector" role="tablist" aria-label="Access audience">
+                <button type="button" class="audience-chip is-active" role="tab" aria-selected="true" data-audience="partner" id="audienceChipPartner">Partner</button>
+                <button type="button" class="audience-chip" role="tab" aria-selected="false" data-audience="customer" id="audienceChipCustomer">Customer</button>
+                <button type="button" class="audience-chip" role="tab" aria-selected="false" data-audience="investor" id="audienceChipInvestor">Investor</button>
+            </div>
+            <div class="portal-access-grid" data-active-audience="partner">
+                <section class="portal-access-panel partner-panel is-audience-active" data-audience="partner" aria-label="Partner Access Portal">
+                    <div class="login-header">
+                        <h2>Partner Access</h2>
+                        <p>Private partner lane. A valid six-digit code opens only your assigned partner environment. No partner list is shown.</p>
+                    </div>
+                    <div class="login-form">
+                        <div class="login-section-title">Partner Access Code</div>
+                        <div class="login-helper-text">Enter your private 6-digit code. It opens only your assigned partner front page.</div>
+                        <label class="login-field-label" for="partnerAccessCode">6-Digit Access Code<span class="required-asterisk">*</span></label>
+                        <input type="password" id="partnerAccessCode" class="code-access-input" name="partner_access_code" placeholder="••••••" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" autocapitalize="off" spellcheck="false">
+                        <div class="login-error" id="partnerLoginError"></div>
+                        <button class="login-btn" id="partnerAccessButton" onclick="attemptPartnerAccess()">Open Partner Portal →</button>
+                        <div class="dev-mode-notice" id="partnerModeNotice">Access code required — partner destinations are never listed publicly.</div>
+                    </div>
+                </section>
+                <section class="portal-access-panel customer-panel" data-audience="customer" hidden aria-label="Customer Access Portal">
+                    <div class="login-header">
+                        <h2>Customer Access</h2>
+                        <p>Recognized customer organizations route by business email. New explorers complete a visitor profile for approved demo materials only — not confidential customer datasets.</p>
+                    </div>
+                    <div class="login-form">
+                        <div id="visitorProfileSection">
+                            <div class="login-section-title">Visitor Profile</div>
+                            <div class="required-fields-note"><span class="required-asterisk">*</span> Email address is required</div>
+                            <div class="visitor-grid">
+                                <input type="text" id="visitorFirstName" name="visitor_first_name" placeholder="First Name (optional)" autocomplete="given-name">
+                                <input type="text" id="visitorLastName" name="visitor_last_name" placeholder="Last Name (optional)" autocomplete="family-name">
+                            </div>
+                            <label class="login-field-label" for="visitorEmail">Email Address<span class="required-asterisk">*</span></label>
+                            <input type="email" id="visitorEmail" name="visitor_email" placeholder="Business Email Address" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="email">
+                            <div class="visitor-grid">
+                                <select id="visitorRole" name="visitor_role" autocomplete="off">
+                                    <option value="" disabled selected>Select Role</option>
+                                    <option value="facility-executive">Facility Executive</option>
+                                    <option value="plant-manager">Plant Manager</option>
+                                    <option value="maintenance-manager">Maintenance Manager</option>
+                                    <option value="electrical-engineer">Electrical Engineer</option>
+                                    <option value="energy-manager">Energy Manager</option>
+                                    <option value="operations-lead">Operations Lead</option>
+                                    <option value="procurement-finance">Procurement / Finance</option>
+                                </select>
+                                <select id="visitorObjective" name="visitor_objective" autocomplete="off">
+                                    <option value="" disabled selected>Primary Objective</option>
+                                    <option value="energy-cost-reduction">Reduce Energy Cost</option>
+                                    <option value="power-quality-reliability">Improve Power Quality</option>
+                                    <option value="co2e-emissions-visibility">Track CO2e & Emissions</option>
+                                    <option value="thermal-cooling-optimization">Optimize Thermal/Cooling Burden</option>
+                                    <option value="transformer-health-risk">Monitor Transformer Health & Risk</option>
+                                    <option value="executive-briefing">Executive Performance Review</option>
+                                </select>
+                            </div>
+                            <label class="visitor-optin">
+                                <input type="checkbox" id="visitorUpdates" name="visitor_updates">
+                                <span class="visitor-optin-copy">Yes, send Unity Energy updates and relevant technical portal enhancements.</span>
+                            </label>
+                            <div class="login-divider"></div>
+                        </div>
+                        <div class="login-section-title" id="portalCredentialsTitle">Customer Selector</div>
+                        <div class="login-helper-text" id="portalCredentialsHelperText">Enter your company email. Access opens only the portal matched to that email domain (or Guest).</div>
+                        <select id="customerName" name="ue_company" autocomplete="off">
+                            <option value="" disabled selected>Select Company or Guest</option>
+                        </select>
+                        <div class="login-error" id="loginError"></div>
+                        <button class="login-btn" id="portalAccessButton" onclick="attemptLogin()">Open Selected Customer Portal →</button>
+                        <div class="dev-mode-notice" id="devModeNotice">No password required — company email unlocks only your portal.</div>
+                    </div>
+                </section>
+                <section class="portal-access-panel investor-panel" data-audience="investor" hidden aria-label="Investor Access Portal">
+                    <div class="login-header">
+                        <h2>Investor Access</h2>
+                        <p>Private and confidential. Enter the six-digit code assigned to you. If no destination is provisioned, access remains unavailable without disclosing whether a code exists.</p>
+                    </div>
+                    <div class="login-form">
+                        <div class="login-section-title">Investor Access Code</div>
+                        <div class="login-helper-text">Enter your private 6-digit code. It opens only your assigned investor front page.</div>
+                        <label class="login-field-label" for="investorAccessCode">6-Digit Access Code<span class="required-asterisk">*</span></label>
+                        <input type="password" id="investorAccessCode" class="code-access-input" name="investor_access_code" placeholder="••••••" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" autocapitalize="off" spellcheck="false">
+                        <div class="login-error" id="investorLoginError"></div>
+                        <button class="login-btn" id="investorAccessButton" onclick="attemptInvestorAccess()">Open Investor Portal →</button>
+                        <div class="dev-mode-notice" id="investorModeNotice">Access code required — investor destinations are never listed publicly.</div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+        <footer class="ue-standard-footer">
+        <div class="footer-rail">
+            <p class="footer-copy">&copy; 2026 Unity Energy. All rights reserved.</p>
+            <p class="footer-tagline">Transforming how facilities understand their electrical systems.</p>
+            <div class="footer-unity-audio-controls" aria-label="Unity Audio narration controls">
+                <span class="footer-unity-audio-label">Unity Audio</span>
+                <button type="button" class="footer-unity-audio-toggle-btn ue-audio-start" aria-pressed="false">Start</button>
+                <button type="button" class="footer-unity-audio-toggle-btn ue-audio-reset" aria-label="Reset Unity Audio">Reset</button>
+            </div>
+        </div>
+    </footer>
+    <script>
+
+        function setPrivateAccessAudience(audience) {
+            const allowed = new Set(['partner', 'customer', 'investor']);
+            const next = allowed.has(audience) ? audience : 'partner';
+            const grid = document.querySelector('.portal-access-grid');
+            if (grid) grid.setAttribute('data-active-audience', next);
+            document.querySelectorAll('.audience-chip').forEach((chip) => {
+                const on = chip.getAttribute('data-audience') === next;
+                chip.classList.toggle('is-active', on);
+                chip.setAttribute('aria-selected', on ? 'true' : 'false');
+            });
+            document.querySelectorAll('.portal-access-panel[data-audience]').forEach((panel) => {
+                const on = panel.getAttribute('data-audience') === next;
+                panel.classList.toggle('is-audience-active', on);
+                if (on) panel.removeAttribute('hidden');
+                else panel.setAttribute('hidden', '');
+            });
+        }
+        function initPrivateAccessAudienceSelector() {
+            document.querySelectorAll('.audience-chip').forEach((chip) => {
+                chip.addEventListener('click', () => {
+                    setPrivateAccessAudience(chip.getAttribute('data-audience'));
+                });
+            });
+            const params = new URLSearchParams(window.location.search || '');
+            const fromQuery = String(params.get('audience') || params.get('openPortalAudience') || '').toLowerCase();
+            if (fromQuery === 'partner' || fromQuery === 'customer' || fromQuery === 'investor') {
+                setPrivateAccessAudience(fromQuery);
+            } else {
+                setPrivateAccessAudience('partner');
+            }
+        }
+        document.addEventListener('DOMContentLoaded', initPrivateAccessAudienceSelector);
+
+        const UNITY_SITE_ACCESS_STATE_KEY = 'unity_site_access_state_v1';
+        const UNITY_FOUNDER_SESSION_KEY = 'unity_founder_session_v1';
+        const UNITY_VISITOR_PROFILE_SESSION_KEY = 'unity_portal_returning_visitor_v1';
+        const UNITY_INVESTOR_SESSION_KEY = 'unity_investor_session_v1';
+        const UNITY_PARTNER_SESSION_KEY = 'unity_partner_session_v1';
+        const ALL_ACCESS_EMAIL_DOMAINS = new Set(['unityenergy.com', 'accentzinc.com']);
+        const DEFAULT_INVESTOR_PORTAL_PATH = './customer-portal/investor-center/index.html';
+        const DEFAULT_PARTNER_PORTAL_PATH = './customer-portal/partner-center/index.html';
+        const CUSTOMER_EMAIL_DOMAIN_ALLOWLIST = {
+            fosterfarms: ['fosterfarms.com'],
+            norfolkiron: ['norfolkiron.com', 'norfolkironmetal.com'],
+            norfolkironmetal: ['norfolkiron.com', 'norfolkironmetal.com'],
+            armi: ['armi.com', 'army.com', 'arkansasmyriad.com'],
+            arkansasmyriad: ['arkansasmyriad.com', 'armi.com', 'army.com'],
+            avco: ['avco.com', 'avcocenter.com'],
+            avcocenter: ['avco.com', 'avcocenter.com'],
+            avcobuilding: ['avco.com', 'avcocenter.com'],
+            boa: ['boa.com', 'bankofamerica.com'],
+            boabuilding: ['boa.com', 'bankofamerica.com'],
+            bankofamerica: ['bankofamerica.com', 'boa.com'],
+            mobbuilding: ['bankofamerica.com', 'boa.com'],
+            tysonfoods: ['tyson.com', 'tysonfoods.com'],
+            tyson: ['tyson.com', 'tysonfoods.com'],
+            tysonfoodsinc: ['tyson.com', 'tysonfoods.com'],
+        };
+        const INVALID_NAME_TOKENS = new Set([
+            'x', 'xx', 'xxx', 'xxxx', 'xxxxx', 'xxxxxx', 'test', 'testing', 'asdf', 'qwerty',
+            'abc', 'name', 'firstname', 'lastname', 'unknown', 'none', 'null', 'na', 'n/a',
+            'guest', 'visitor', 'sample', 'temp'
+        ]);
+        const INVALID_EMAIL_LOCAL_TOKENS = new Set([
+            'x', 'xx', 'xxx', 'test', 'testing', 'email', 'name', 'firstname', 'lastname',
+            'guest', 'visitor', 'user', 'username', 'none', 'na', 'noreply', 'no-reply'
+        ]);
+        const INVALID_EMAIL_DOMAINS = new Set([
+            'x.com', 'xx.com', 'example.com', 'example.org', 'example.net', 'test.com', 'email.com',
+            'domain.com', 'invalid.com', 'none.com'
+        ]);
+        let visitorEmailManuallyEdited = false;
+        function normalizeEmailAddress(value) {
+            return String(value || '').trim().toLowerCase();
+        }
+        function getEmailDomain(value) {
+            const email = normalizeEmailAddress(value);
+            if (!email || !email.includes('@')) return '';
+            const parts = email.split('@');
+            if (parts.length !== 2) return '';
+            return String(parts[1] || '').trim().toLowerCase();
+        }
+        function isFounderEmail(value) {
+            const email = normalizeEmailAddress(value);
+            const domainPart = getEmailDomain(email);
+            if (!domainPart || !ALL_ACCESS_EMAIL_DOMAINS.has(domainPart)) return false;
+            return isLikelyValidEmail(email);
+        }
+        function readFounderSessionState() {
+            try {
+                const raw = window.sessionStorage.getItem(UNITY_FOUNDER_SESSION_KEY);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                const email = normalizeEmailAddress(parsed?.email);
+                if (!email || !isFounderEmail(email)) return null;
+                return {
+                    email,
+                    firstName: String(parsed?.first_name || '').trim(),
+                    lastName: String(parsed?.last_name || '').trim(),
+                    loginAt: String(parsed?.login_at || '').trim(),
+                };
+            } catch (_err) {
+                return null;
+            }
+        }
+        function writeFounderSessionState(params) {
+            try {
+                const email = normalizeEmailAddress(params?.email);
+                if (!isFounderEmail(email)) return;
+                const payload = {
+                    email,
+                    first_name: String(params?.firstName || '').trim(),
+                    last_name: String(params?.lastName || '').trim(),
+                    login_at: new Date().toISOString(),
+                    source_path: window.location.pathname,
+                };
+                window.sessionStorage.setItem(UNITY_FOUNDER_SESSION_KEY, JSON.stringify(payload));
+            } catch (_err) {}
+        }
+        function readReturningVisitorSessionState() {
+            try {
+                const raw = window.sessionStorage.getItem(UNITY_VISITOR_PROFILE_SESSION_KEY);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                const email = normalizeEmailAddress(parsed?.email);
+                const firstName = String(parsed?.first_name || '').trim();
+                const lastName = String(parsed?.last_name || '').trim();
+                if (!email || !isLikelyValidEmail(email)) return null;
+                return {
+                    email,
+                    firstName,
+                    lastName,
+                    loginAt: String(parsed?.login_at || '').trim(),
+                };
+            } catch (_err) {
+                return null;
+            }
+        }
+        function writeReturningVisitorSessionState(params) {
+            try {
+                const email = normalizeEmailAddress(params?.email);
+                const firstName = String(params?.firstName || '').trim();
+                const lastName = String(params?.lastName || '').trim();
+                if (!email || !isLikelyValidEmail(email)) return;
+                const payload = {
+                    email,
+                    first_name: firstName,
+                    last_name: lastName,
+                    login_at: new Date().toISOString(),
+                    source_path: window.location.pathname,
+                };
+                window.sessionStorage.setItem(UNITY_VISITOR_PROFILE_SESSION_KEY, JSON.stringify(payload));
+            } catch (_err) {}
+        }
+        function normalizeAlphaToken(value) {
+            return String(value || '').toLowerCase().replace(/[^a-z]/g, '');
+        }
+        function normalizeDomainToken(value) {
+            return String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        }
+        function normalizeDomainCandidate(value) {
+            const candidate = String(value || '')
+                .trim()
+                .toLowerCase()
+                .replace(/^@+/, '')
+                .replace(/^www\./, '')
+                .replace(/[^a-z0-9.-]/g, '')
+                .replace(/\.+$/g, '');
+            return candidate;
+        }
+        function resolveCustomerAllowedDomains(customerKey, customer) {
+            // Private / any-domain portals (e.g. Investor Center) are founder-only — no public domain list.
+            if (customer?.allowAnyDomain === true || customer?.founderOnly === true) {
+                return [];
+            }
+            const normalizedKey = normalizeDomainToken(customerKey);
+            const domains = new Set();
+            const staticDomains = CUSTOMER_EMAIL_DOMAIN_ALLOWLIST[normalizedKey] || [];
+            for (const domain of staticDomains) {
+                const normalized = normalizeDomainCandidate(domain);
+                if (normalized) domains.add(normalized);
+            }
+            const configuredDomains = Array.isArray(customer?.allowedDomains) ? customer.allowedDomains : [];
+            for (const domain of configuredDomains) {
+                const normalized = normalizeDomainCandidate(domain);
+                if (normalized) domains.add(normalized);
+            }
+            // Explicit allowlist only. Do not invent domains from path/name tokens.
+            return Array.from(domains);
+        }
+        function isFounderOnlyCustomer(customer) {
+            if (!customer || typeof customer !== 'object') return false;
+            if (customer.founderOnly === true) return true;
+            // allowAnyDomain = private selector target for Unity/AccentZinc walkthroughs
+            if (customer.allowAnyDomain === true) return true;
+            const name = String(customer.name || '').toLowerCase();
+            const path = String(customer.path || '').toLowerCase();
+            return name.includes('investor') || path.includes('investor-center');
+        }
+        function isInvestorCustomerEntry(customerKey, customer) {
+            if (isFounderOnlyCustomer(customer)) return true;
+            const key = normalizeDomainToken(customerKey);
+            const name = String(customer?.name || '').toLowerCase();
+            const path = String(customer?.path || '').toLowerCase();
+            return key.includes('investor') || name.includes('investor') || path.includes('investor-center');
+        }
+        function emailMayAccessCustomer(email, customerKey, customer) {
+            if (isInvestorCustomerEntry(customerKey, customer)) return false;
+            if (isFounderEmail(email)) return true;
+            if (isFounderOnlyCustomer(customer)) return false;
+            const emailDomain = getEmailDomain(email);
+            if (!emailDomain || !isLikelyValidEmail(email)) return false;
+            const allowedDomains = resolveCustomerAllowedDomains(customerKey, customer);
+            return allowedDomains.includes(emailDomain);
+        }
+        function listAccessibleCustomerOptions(cfg, email) {
+            const customers = cfg?.customers || {};
+            const seen = new Set();
+            const options = [];
+            const allAccess = isFounderEmail(email);
+            const hasValidEmail = isLikelyValidEmail(email);
+            for (const [key, customer] of Object.entries(customers)) {
+                const name = String(customer?.name || '').trim();
+                const path = String(customer?.path || '').trim();
+                if (!name || !path) continue;
+                // Investor destinations never appear in Customer Access Portal.
+                if (isInvestorCustomerEntry(key, customer)) continue;
+                const dedupeKey = `${name}::${path}`;
+                if (seen.has(dedupeKey)) continue;
+                seen.add(dedupeKey);
+                if (allAccess) {
+                    options.push({ key, name });
+                    continue;
+                }
+                // Until a valid company email is entered, do not expose customer portals.
+                if (!hasValidEmail) continue;
+                if (emailMayAccessCustomer(email, key, customer)) {
+                    options.push({ key, name });
+                }
+            }
+            options.sort((a, b) => a.name.localeCompare(b.name));
+            return options;
+        }
+        function normalizeAccessCode(value) {
+            // Partner/Investor codes are private 6-digit numbers.
+            return String(value || '').replace(/\D/g, '');
+        }
+        function isValidSixDigitAccessCode(value) {
+            return /^\d{6}$/.test(String(value || ''));
+        }
+        function getCodeAccessMap(cfg, lane) {
+            const root = lane === 'partner' ? cfg?.partnerAccess : cfg?.investorAccess;
+            const codes = root?.codes;
+            if (!codes || typeof codes !== 'object') return {};
+            return codes;
+        }
+        function resolveCodeAccess(cfg, lane, rawCode) {
+            const entered = normalizeAccessCode(rawCode);
+            if (!isValidSixDigitAccessCode(entered)) return null;
+            const defaultPath = lane === 'partner' ? DEFAULT_PARTNER_PORTAL_PATH : DEFAULT_INVESTOR_PORTAL_PATH;
+            const defaultName = lane === 'partner' ? 'Partner Portal' : 'Investor Portal';
+            const defaultSlug = lane === 'partner' ? 'partner-portal' : 'investor-portal';
+            const codes = getCodeAccessMap(cfg, lane);
+            for (const [configuredCode, destination] of Object.entries(codes)) {
+                const configured = normalizeAccessCode(configuredCode);
+                if (!isValidSixDigitAccessCode(configured) || configured !== entered) continue;
+                if (!destination || typeof destination !== 'object') continue;
+                const path = String(destination.path || '').trim() || defaultPath;
+                // Keep display names generic so partner/investor identities stay private.
+                const name = defaultName;
+                const slug = String(destination.slug || defaultSlug)
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]+/g, '-')
+                    .replace(/^-+|-+$/g, '') || defaultSlug;
+                return {
+                    code: configured,
+                    name,
+                    path,
+                    slug,
+                    lane,
+                };
+            }
+            return null;
+        }
+        function showCodeLaneError(lane, message) {
+            const errorEl = document.getElementById(lane === 'partner' ? 'partnerLoginError' : 'investorLoginError');
+            if (!errorEl) return;
+            errorEl.textContent = message;
+            errorEl.style.display = 'block';
+        }
+        function clearCodeLaneError(lane) {
+            const errorEl = document.getElementById(lane === 'partner' ? 'partnerLoginError' : 'investorLoginError');
+            if (!errorEl) return;
+            errorEl.textContent = '';
+            errorEl.style.display = 'none';
+        }
+        function clearInvestorLoginError() { clearCodeLaneError('investor'); }
+        function clearPartnerLoginError() { clearCodeLaneError('partner'); }
+        function writeCodeLaneSessionState(params) {
+            try {
+                const lane = params?.lane === 'partner' ? 'partner' : 'investor';
+                const sessionKey = lane === 'partner' ? UNITY_PARTNER_SESSION_KEY : UNITY_INVESTOR_SESSION_KEY;
+                const payload = {
+                    unlocked: true,
+                    portal_name: String(params?.name || (lane === 'partner' ? 'Partner Portal' : 'Investor Portal')),
+                    portal_slug: String(params?.slug || (lane === 'partner' ? 'partner-portal' : 'investor-portal')),
+                    source_path: window.location.pathname,
+                    unlocked_at: new Date().toISOString(),
+                    portal_type: lane,
+                };
+                window.sessionStorage.setItem(sessionKey, JSON.stringify(payload));
+                window.localStorage.setItem('maxwellian_clerk_customer_context_v1', JSON.stringify({
+                    customer_slug: payload.portal_slug,
+                    customer_name: payload.portal_name,
+                    source_path: window.location.pathname,
+                    selected_at: payload.unlocked_at,
+                    portal_type: lane,
+                }));
+            } catch (_err) {}
+        }
+        function attemptCodeLaneAccess(lane) {
+            const cfg = getPortalConfigSafe();
+            const codeEl = document.getElementById(lane === 'partner' ? 'partnerAccessCode' : 'investorAccessCode');
+            const rawCode = normalizeAccessCode(codeEl?.value);
+            clearCodeLaneError(lane);
+            clearLoginError();
+            const label = lane === 'partner' ? 'partner' : 'investor';
+            if (!rawCode) {
+                showCodeLaneError(lane, `Please enter your 6-digit ${label} access code.`);
+                codeEl?.focus();
+                return;
+            }
+            if (!isValidSixDigitAccessCode(rawCode)) {
+                showCodeLaneError(lane, 'Access code must be exactly 6 digits.');
+                codeEl?.focus();
+                codeEl?.select?.();
+                return;
+            }
+            const matched = resolveCodeAccess(cfg, lane, rawCode);
+            if (!matched) {
+                showCodeLaneError(lane, 'Access code not recognized. Check the code and try again.');
+                codeEl?.focus();
+                codeEl?.select?.();
+                return;
+            }
+            writeCodeLaneSessionState(matched);
+            setUnitySiteAccessUnlocked({
+                visitorType: lane,
+                customerName: matched.name,
+                customerSlug: matched.slug,
+            });
+            window.location.href = matched.path;
+        }
+        function attemptInvestorAccess() { attemptCodeLaneAccess('investor'); }
+        function attemptPartnerAccess() { attemptCodeLaneAccess('partner'); }
+        function hasMeaningfulNameDiversity(nameToken) {
+            return new Set(nameToken.split('')).size >= 2;
+        }
+        function isLikelyValidName(value) {
+            const trimmed = String(value || '').trim();
+            if (!trimmed || trimmed.length < 2 || trimmed.length > 40) return false;
+            if (!/^[a-zA-Z][a-zA-Z' -]*$/.test(trimmed)) return false;
+            const alphaToken = normalizeAlphaToken(trimmed);
+            if (alphaToken.length < 2) return false;
+            if (INVALID_NAME_TOKENS.has(alphaToken)) return false;
+            if (!hasMeaningfulNameDiversity(alphaToken)) return false;
+            if (/^(x+|test+|asdf+|qwerty+)$/.test(alphaToken)) return false;
+            return true;
+        }
+        function isLikelyValidEmail(value) {
+            const email = String(value || '').trim().toLowerCase();
+            if (!email) return false;
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailPattern.test(email)) return false;
+            const parts = email.split('@');
+            if (parts.length !== 2) return false;
+            const localRaw = parts[0];
+            const domain = parts[1];
+            if (!localRaw || !domain || domain.indexOf('.') < 1) return false;
+            if (INVALID_EMAIL_DOMAINS.has(domain)) return false;
+            const local = localRaw.replace(/[._+-]/g, '');
+            const domainRoot = String(domain.split('.')[0] || '');
+            if (local.length < 2 || domainRoot.length < 2) return false;
+            if (INVALID_EMAIL_LOCAL_TOKENS.has(local)) return false;
+            if (/^([a-z0-9])\1+$/.test(local) || /^([a-z0-9])\1+$/.test(domainRoot)) return false;
+            if (email === 'x@x.com' || email === 'xx@xx.com') return false;
+            return true;
+        }
+        function setUnitySiteAccessUnlocked(params) {
+            try {
+                const payload = {
+                    unlocked: true,
+                    unlocked_at: new Date().toISOString(),
+                    visitor_type: String(params?.visitorType || 'visitor'),
+                    customer_name: String(params?.customerName || ''),
+                    customer_slug: String(params?.customerSlug || ''),
+                    source_path: window.location.pathname,
+                };
+                window.localStorage.setItem(UNITY_SITE_ACCESS_STATE_KEY, JSON.stringify(payload));
+            } catch (_err) {}
+        }
+        function getPortalConfigSafe() {
+            function ensureCodeAccessConfig(cfg) {
+                const base = (cfg && typeof cfg === 'object') ? cfg : { customers: {} };
+                if (!base.customers || typeof base.customers !== 'object') base.customers = {};
+                // Strip legacy investor/partner entries from the customer map so they never
+                // reappear in Customer Access Portal (those lanes are code-only).
+                Object.keys(base.customers).forEach(function (key) {
+                    if (isInvestorCustomerEntry(key, base.customers[key])) {
+                        delete base.customers[key];
+                    }
+                });
+                if (!base.investorAccess || typeof base.investorAccess !== 'object') {
+                    base.investorAccess = { codes: {} };
+                }
+                if (!base.investorAccess.codes || typeof base.investorAccess.codes !== 'object') {
+                    base.investorAccess.codes = {};
+                }
+                if (!Object.keys(base.investorAccess.codes).length) {
+                    base.investorAccess.codes['121212'] = {
+                        name: 'Investor Portal',
+                        path: DEFAULT_INVESTOR_PORTAL_PATH,
+                        slug: 'investor-center',
+                    };
+                }
+                if (!base.partnerAccess || typeof base.partnerAccess !== 'object') {
+                    base.partnerAccess = { codes: {} };
+                }
+                if (!base.partnerAccess.codes || typeof base.partnerAccess.codes !== 'object') {
+                    base.partnerAccess.codes = {};
+                }
+                if (!Object.keys(base.partnerAccess.codes).length) {
+                    base.partnerAccess.codes['121212'] = {
+                        name: 'Partner Portal',
+                        path: DEFAULT_PARTNER_PORTAL_PATH,
+                        slug: 'partner-center',
+                    };
+                }
+                return base;
+            }
+            try {
+                if (typeof portalConfig !== 'undefined' && portalConfig) return ensureCodeAccessConfig(portalConfig);
+            } catch (e) {}
+            if (window.portalConfig) return ensureCodeAccessConfig(window.portalConfig);
+            return ensureCodeAccessConfig({ customers: {} });
+        }
+        function resolvePortalAccessPolicy(cfg) {
+            const policy = cfg?.accessPolicy && typeof cfg.accessPolicy === 'object' ? cfg.accessPolicy : {};
+            const domainCustomerOverrides = policy.domainCustomerOverrides && typeof policy.domainCustomerOverrides === 'object'
+                ? policy.domainCustomerOverrides
+                : {};
+            return {
+                domainCustomerOverrides,
+            };
+        }
+        function resolveCustomerKeyInConfig(cfg, customerKeyCandidate) {
+            const customers = cfg?.customers || {};
+            const rawCandidate = String(customerKeyCandidate || '').trim();
+            if (!rawCandidate) return '';
+            if (customers[rawCandidate]) return rawCandidate;
+            const normalizedCandidate = normalizeDomainToken(rawCandidate);
+            if (!normalizedCandidate) return '';
+            for (const key of Object.keys(customers)) {
+                if (normalizeDomainToken(key) === normalizedCandidate) return key;
+            }
+            return '';
+        }
+        function resolveDomainMappedCustomerKey(cfg, emailDomain) {
+            const normalizedDomain = normalizeDomainCandidate(emailDomain);
+            if (!normalizedDomain) return '';
+            const policy = resolvePortalAccessPolicy(cfg);
+            for (const [configuredDomain, configuredCustomerKey] of Object.entries(policy.domainCustomerOverrides || {})) {
+                if (normalizeDomainCandidate(configuredDomain) !== normalizedDomain) continue;
+                const resolvedCustomerKey = resolveCustomerKeyInConfig(cfg, configuredCustomerKey);
+                if (resolvedCustomerKey) return resolvedCustomerKey;
+            }
+            return '';
+        }
+        function resolveSingleDomainMatchedCustomerKey(cfg, emailDomain) {
+            const normalizedDomain = normalizeDomainCandidate(emailDomain);
+            if (!normalizedDomain) return '';
+            const customers = cfg?.customers || {};
+            const matchingCustomers = [];
+            const seen = new Set();
+            for (const [customerKey, customer] of Object.entries(customers)) {
+                const allowedDomains = resolveCustomerAllowedDomains(customerKey, customer);
+                if (!allowedDomains.includes(normalizedDomain)) continue;
+                const dedupeKey = `${String(customer?.name || '').trim()}::${String(customer?.path || '').trim()}`;
+                if (seen.has(dedupeKey)) continue;
+                seen.add(dedupeKey);
+                matchingCustomers.push(customerKey);
+            }
+            return matchingCustomers.length === 1 ? matchingCustomers[0] : '';
+        }
+        function resolveAutoCustomerKeyForEmail(cfg, email) {
+            const emailDomain = getEmailDomain(email);
+            if (!emailDomain) return '';
+            const mappedCustomerKey = resolveDomainMappedCustomerKey(cfg, emailDomain);
+            if (mappedCustomerKey) return mappedCustomerKey;
+            return resolveSingleDomainMatchedCustomerKey(cfg, emailDomain);
+        }
+        function maybeAutoSelectCustomerForEmail(cfg, email, options) {
+            const customerSelectEl = document.getElementById('customerName');
+            if (!customerSelectEl) return '';
+            const autoCustomerKey = resolveAutoCustomerKeyForEmail(cfg, email);
+            if (!autoCustomerKey) return '';
+            const currentSelection = String(customerSelectEl.value || '');
+            // Never override an explicit Guest selection from domain auto-match.
+            const shouldApply = !!options?.force || !currentSelection;
+            if (!shouldApply) return '';
+            if (currentSelection === '__guest__' && !options?.force) return '';
+            const optionExists = Array.from(customerSelectEl.options || []).some(function (option) {
+                return option.value === autoCustomerKey;
+            });
+            if (!optionExists) return '';
+            if (currentSelection !== autoCustomerKey) {
+                customerSelectEl.value = autoCustomerKey;
+            }
+            return autoCustomerKey;
+        }
+        function clearAutoFilledVisitorEmailIfNeeded() {
+            if (visitorEmailManuallyEdited) return;
+            const emailEl = document.getElementById('visitorEmail');
+            if (!emailEl) return;
+            const value = String(emailEl.value || '').trim();
+            if (!value) return;
+            if (!value.includes('@')) {
+                emailEl.value = '';
+            }
+        }
+        function openLoginModal(event) {
+            const modal = document.getElementById('loginModal');
+            const cfg = getPortalConfigSafe();
+            const founderSession = readFounderSessionState();
+            modal.classList.add('active');
+            resetPortalFormState();
+            populateCustomerDropdown(cfg, false);
+            if (founderSession && founderSession.email) {
+                const emailEl = document.getElementById('visitorEmail');
+                if (emailEl) {
+                    emailEl.value = founderSession.email;
+                    visitorEmailManuallyEdited = true;
+                }
+            }
+            updatePortalAuthVisibility();
+            if (founderSession && founderSession.email) {
+                document.getElementById('customerName')?.focus();
+            } else {
+                document.getElementById('visitorFirstName')?.focus();
+            }
+            window.setTimeout(clearAutoFilledVisitorEmailIfNeeded, 50);
+            window.setTimeout(clearAutoFilledVisitorEmailIfNeeded, 220);
+        }
+        function showLoginError(message) {
+            const errorEl = document.getElementById('loginError');
+            if (!errorEl) return;
+            errorEl.textContent = message;
+            errorEl.style.display = 'block';
+        }
+        function clearLoginError() {
+            const errorEl = document.getElementById('loginError');
+            if (!errorEl) return;
+            errorEl.textContent = '';
+            errorEl.style.display = 'none';
+        }
+        function populateCustomerDropdown(cfg, preserveSelection) {
+            const selectEl = document.getElementById('customerName');
+            if (!selectEl) return;
+            const enteredEmail = String(document.getElementById('visitorEmail')?.value || '').trim();
+            const options = listAccessibleCustomerOptions(cfg, enteredEmail);
+            const allAccess = isFounderEmail(enteredEmail);
+            const previousValue = preserveSelection ? selectEl.value : '';
+            selectEl.innerHTML = '';
+            const placeholder = document.createElement('option');
+            placeholder.value = '';
+            placeholder.textContent = allAccess ? 'Select Customer Portal' : 'Select Company or Guest';
+            placeholder.disabled = true;
+            placeholder.selected = true;
+            selectEl.appendChild(placeholder);
+            if (!allAccess) {
+                const guestOpt = document.createElement('option');
+                guestOpt.value = '__guest__';
+                guestOpt.textContent = 'Guest';
+                if (previousValue && previousValue === '__guest__') {
+                    guestOpt.selected = true;
+                    placeholder.selected = false;
+                }
+                selectEl.appendChild(guestOpt);
+            }
+            for (const option of options) {
+                const opt = document.createElement('option');
+                opt.value = option.key;
+                opt.textContent = option.name;
+                if (previousValue && previousValue === option.key) {
+                    opt.selected = true;
+                    placeholder.selected = false;
+                }
+                selectEl.appendChild(opt);
+            }
+            // Single company match: auto-select when nothing chosen yet (do not override Guest).
+            if (!allAccess && options.length === 1 && (!previousValue || previousValue === options[0].key)) {
+                selectEl.value = options[0].key;
+                placeholder.selected = false;
+            }
+            updatePortalAuthVisibility({ skipRepopulate: true });
+        }
+        function resetPortalFormState() {
+            const nameEl = document.getElementById('customerName');
+            if (nameEl) nameEl.selectedIndex = 0;
+            const firstNameEl = document.getElementById('visitorFirstName');
+            if (firstNameEl) firstNameEl.value = '';
+            const lastNameEl = document.getElementById('visitorLastName');
+            if (lastNameEl) lastNameEl.value = '';
+            const emailEl = document.getElementById('visitorEmail');
+            if (emailEl) emailEl.value = '';
+            visitorEmailManuallyEdited = false;
+            const roleEl = document.getElementById('visitorRole');
+            if (roleEl) roleEl.selectedIndex = 0;
+            const objectiveEl = document.getElementById('visitorObjective');
+            if (objectiveEl) objectiveEl.selectedIndex = 0;
+            const updatesEl = document.getElementById('visitorUpdates');
+            if (updatesEl) updatesEl.checked = false;
+            const investorCodeEl = document.getElementById('investorAccessCode');
+            if (investorCodeEl) investorCodeEl.value = '';
+            const partnerCodeEl = document.getElementById('partnerAccessCode');
+            if (partnerCodeEl) partnerCodeEl.value = '';
+            const devNotice = document.getElementById('devModeNotice');
+            if (devNotice) devNotice.textContent = 'No password required — company email unlocks only your portal.';
+            clearLoginError();
+            clearInvestorLoginError();
+            clearPartnerLoginError();
+        }
+        function updatePortalAuthVisibility(options) {
+            const cfg = getPortalConfigSafe();
+            const customerNameField = document.getElementById('customerName');
+            const enteredEmail = String(document.getElementById('visitorEmail')?.value || '').trim();
+            const allAccessEmail = isFounderEmail(enteredEmail);
+            const hasValidEmail = isLikelyValidEmail(enteredEmail);
+            const accessibleOptions = listAccessibleCustomerOptions(cfg, enteredEmail);
+            if (!options?.skipRepopulate) {
+                // Keep dropdown domain-locked as email changes.
+                populateCustomerDropdown(cfg, true);
+                return;
+            }
+            if (!allAccessEmail && hasValidEmail) {
+                const currentSelection = String(customerNameField?.value || '');
+                // Auto-select only when empty; never override an explicit Guest choice.
+                if (!currentSelection) {
+                    maybeAutoSelectCustomerForEmail(cfg, enteredEmail, { force: false });
+                }
+            }
+            const selectedCustomerKey = customerNameField?.value || '';
+            const isGuestSelection = selectedCustomerKey === '__guest__';
+            const devNotice = document.getElementById('devModeNotice');
+            const visitorProfileSection = document.getElementById('visitorProfileSection');
+            const portalCredentialsTitle = document.getElementById('portalCredentialsTitle');
+            const portalCredentialsHelperText = document.getElementById('portalCredentialsHelperText');
+            const portalAccessButton = document.getElementById('portalAccessButton');
+            const guestOption = customerNameField ? customerNameField.querySelector('option[value="__guest__"]') : null;
+            const placeholderOption = customerNameField ? customerNameField.querySelector('option[value=""]') : null;
+            if (visitorProfileSection) visitorProfileSection.style.display = allAccessEmail ? 'none' : '';
+            if (portalCredentialsTitle) {
+                portalCredentialsTitle.textContent = allAccessEmail ? 'Customer Selector' : 'Portal Access';
+            }
+            if (portalCredentialsHelperText) {
+                if (allAccessEmail) {
+                    portalCredentialsHelperText.textContent = 'Unity / AccentZinc access — open any customer portal for walkthroughs.';
+                } else if (!hasValidEmail) {
+                    portalCredentialsHelperText.textContent = 'Enter your company email. Only the matched company portal will appear (Guest always available).';
+                } else if (accessibleOptions.length === 0) {
+                    portalCredentialsHelperText.textContent = 'No company portal is mapped to this email domain. Choose Guest, or use your company email.';
+                } else if (accessibleOptions.length === 1) {
+                    portalCredentialsHelperText.textContent = `Company email matched — access is limited to ${accessibleOptions[0].name}.`;
+                } else if (isGuestSelection) {
+                    portalCredentialsHelperText.textContent = 'Guest access selected — continues to Unity Home.';
+                } else {
+                    portalCredentialsHelperText.textContent = 'Select your matched company portal (or Guest) to continue.';
+                }
+            }
+            if (portalAccessButton) {
+                portalAccessButton.textContent = allAccessEmail
+                    ? 'Open Selected Customer Portal →'
+                    : 'Access Unity Portal →';
+            }
+            if (placeholderOption) {
+                placeholderOption.textContent = allAccessEmail ? 'Select Customer Portal' : 'Select Company or Guest';
+            }
+            if (guestOption) {
+                guestOption.hidden = !!allAccessEmail;
+                guestOption.disabled = !!allAccessEmail;
+                if (!allAccessEmail) {
+                    guestOption.disabled = false;
+                } else if (customerNameField && customerNameField.value === '__guest__') {
+                    customerNameField.selectedIndex = 0;
+                }
+            }
+            if (customerNameField) {
+                customerNameField.style.display = 'block';
+            }
+            if (devNotice) {
+                if (allAccessEmail) {
+                    devNotice.textContent = 'All-access email — no password. Any customer portal may be opened.';
+                } else if (isGuestSelection) {
+                    devNotice.textContent = 'Guest routes to Unity Home — company portals stay locked to matching email domains.';
+                } else if (accessibleOptions.length === 1) {
+                    devNotice.textContent = 'No password — this email unlocks only your company portal.';
+                } else {
+                    devNotice.textContent = 'No password — company email unlocks only your portal.';
+                }
+                devNotice.style.display = 'block';
+            }
+            window.setTimeout(clearAutoFilledVisitorEmailIfNeeded, 50);
+            window.setTimeout(clearAutoFilledVisitorEmailIfNeeded, 220);
+        }
+        function closeLoginModal() {
+            const modal = document.getElementById('loginModal');
+            modal.classList.remove('active');
+            resetPortalFormState();
+        }
+        function attemptLogin() {
+            const cfg = getPortalConfigSafe();
+            let selectedCustomerKey = document.getElementById('customerName')?.value || '';
+            let isGuestSelection = selectedCustomerKey === '__guest__';
+            const firstNameInput = String(document.getElementById('visitorFirstName')?.value || '').trim();
+            const lastNameInput = String(document.getElementById('visitorLastName')?.value || '').trim();
+            const emailInput = String(document.getElementById('visitorEmail')?.value || '').trim();
+            const normalizedInputEmail = normalizeEmailAddress(emailInput);
+            const allAccessEmail = isFounderEmail(normalizedInputEmail);
+            const returningVisitorSession = readReturningVisitorSessionState();
+            const hasReturningVisitorForEmail = !!(
+                !allAccessEmail &&
+                returningVisitorSession &&
+                returningVisitorSession.email === normalizedInputEmail
+            );
+            const role = String(document.getElementById('visitorRole')?.value || '').trim();
+            const objective = String(document.getElementById('visitorObjective')?.value || '').trim();
+            const wantsUpdates = !!document.getElementById('visitorUpdates')?.checked;
+            clearLoginError();
+            if (!emailInput) {
+                showLoginError('Please enter a valid email address.');
+                return;
+            }
+            if (!isLikelyValidEmail(emailInput)) {
+                showLoginError('Please enter a valid email address.');
+                return;
+            }
+            if (!allAccessEmail) {
+                populateCustomerDropdown(cfg, true);
+                selectedCustomerKey = document.getElementById('customerName')?.value || selectedCustomerKey;
+                isGuestSelection = selectedCustomerKey === '__guest__';
+                // Do not steal an explicit Guest choice; only fill when still empty.
+                if (!selectedCustomerKey) {
+                    const autoSelectedCustomerKey = maybeAutoSelectCustomerForEmail(cfg, normalizedInputEmail, { force: true });
+                    if (autoSelectedCustomerKey) {
+                        selectedCustomerKey = document.getElementById('customerName')?.value || autoSelectedCustomerKey;
+                        isGuestSelection = selectedCustomerKey === '__guest__';
+                    }
+                }
+            }
+            const effectiveFirstName = firstNameInput || (hasReturningVisitorForEmail ? String(returningVisitorSession?.firstName || '').trim() : '');
+            const effectiveLastName = lastNameInput || (hasReturningVisitorForEmail ? String(returningVisitorSession?.lastName || '').trim() : '');
+            const effectiveEmail = normalizedInputEmail;
+            if (!selectedCustomerKey) {
+                showLoginError(allAccessEmail ? 'Please select a customer portal.' : 'Please select your company or Guest.');
+                return;
+            }
+            if (!isGuestSelection && !cfg.customers) {
+                showLoginError('Portal configuration not loaded. Please refresh the page.');
+                return;
+            }
+            const customer = !isGuestSelection ? cfg.customers[selectedCustomerKey] : null;
+            if (!isGuestSelection && !customer) {
+                showLoginError('Selected company is unavailable. Please refresh and try again.');
+                return;
+            }
+            // Hard domain lock: non-founder emails may only open their matched company portal.
+            if (!isGuestSelection && !allAccessEmail) {
+                if (!emailMayAccessCustomer(effectiveEmail, selectedCustomerKey, customer)) {
+                    const allowed = resolveCustomerAllowedDomains(selectedCustomerKey, customer);
+                    if (isFounderOnlyCustomer(customer)) {
+                        showLoginError('This portal is reserved for Unity Energy access. Use a unityenergy.com or accentzinc.com email.');
+                    } else if (allowed.length) {
+                        showLoginError(`Access to this portal requires a company email ending in @${allowed[0]}.`);
+                    } else {
+                        showLoginError('This email domain is not authorized for the selected company portal.');
+                    }
+                    return;
+                }
+            }
+            if (allAccessEmail) {
+                writeFounderSessionState({
+                    email: effectiveEmail,
+                    firstName: effectiveFirstName,
+                    lastName: effectiveLastName,
+                });
+            } else {
+                writeReturningVisitorSessionState({
+                    email: effectiveEmail,
+                    firstName: effectiveFirstName,
+                    lastName: effectiveLastName,
+                });
+            }
+            const destinationPath = isGuestSelection ? 'index.html?siteUnlocked=1' : customer.path;
+            try {
+                const selectedAt = new Date().toISOString();
+                if (isGuestSelection) {
+                    const payload = {
+                        customer_slug: 'guest',
+                        customer_name: 'Guest',
+                        source_path: window.location.pathname,
+                        selected_at: selectedAt,
+                    };
+                    window.localStorage.setItem('maxwellian_clerk_customer_context_v1', JSON.stringify(payload));
+                    const visitorProfile = {
+                        first_name: effectiveFirstName,
+                        last_name: effectiveLastName,
+                        email: effectiveEmail,
+                        role,
+                        objective,
+                        wants_updates: wantsUpdates,
+                        selected_company: 'Guest',
+                        selected_company_slug: 'guest',
+                        source_path: window.location.pathname,
+                        submitted_at: selectedAt,
+                    };
+                    window.localStorage.setItem('unity_portal_visitor_profile_v1', JSON.stringify(visitorProfile));
+                    setUnitySiteAccessUnlocked({
+                        visitorType: allAccessEmail ? 'all-access' : 'guest',
+                        customerName: 'Guest',
+                        customerSlug: 'guest',
+                    });
+                }
+                if (!isGuestSelection) {
+                    const pathMatch = String(customer.path || '').match(/\/Customers\/([^/]+)/i);
+                    const rawCustomerSegment = pathMatch && pathMatch[1] ? pathMatch[1] : selectedCustomerKey;
+                    const customerSlug = String(rawCustomerSegment || '')
+                        .toLowerCase()
+                        .replace(/[^a-z0-9]+/g, '-')
+                        .replace(/^-+|-+$/g, '');
+                    if (customerSlug) {
+                        const customerName = String(customer.name || rawCustomerSegment || customerSlug)
+                            .replace(/[_-]+/g, ' ')
+                            .replace(/\b\w/g, function (m) { return m.toUpperCase(); });
+                        const payload = {
+                            customer_slug: customerSlug,
+                            customer_name: customerName,
+                            source_path: window.location.pathname,
+                            selected_at: selectedAt,
+                        };
+                        window.localStorage.setItem('maxwellian_clerk_customer_context_v1', JSON.stringify(payload));
+                        const visitorProfile = {
+                            first_name: effectiveFirstName,
+                            last_name: effectiveLastName,
+                            email: effectiveEmail,
+                            role,
+                            objective,
+                            wants_updates: wantsUpdates,
+                            selected_company: customerName,
+                            selected_company_slug: customerSlug,
+                            source_path: window.location.pathname,
+                            submitted_at: selectedAt,
+                        };
+                        window.localStorage.setItem('unity_portal_visitor_profile_v1', JSON.stringify(visitorProfile));
+                        setUnitySiteAccessUnlocked({
+                            visitorType: allAccessEmail ? 'all-access' : 'customer',
+                            customerName,
+                            customerSlug,
+                        });
+                    }
+                }
+            } catch (_err) {}
+            window.location.href = destinationPath;
+        }
+        document.addEventListener('keydown', function(e) {
+            const modal = document.getElementById('loginModal');
+            if (modal && modal.classList.contains('active')) {
+                if (e.key === 'Enter') {
+                    const activeEl = document.activeElement;
+                    if (activeEl && activeEl.id === 'investorAccessCode') {
+                        attemptInvestorAccess();
+                    } else if (activeEl && activeEl.id === 'partnerAccessCode') {
+                        attemptPartnerAccess();
+                    } else {
+                        attemptLogin();
+                    }
+                } else if (e.key === 'Escape') {
+                    closeLoginModal();
+                }
+            }
+        });
+        document.addEventListener('DOMContentLoaded', function() {
+            try { window.sessionStorage.removeItem('unity_portal_session_v1'); } catch (_err) {}
+            populateCustomerDropdown(getPortalConfigSafe(), false);
+            ['visitorFirstName', 'visitorLastName', 'visitorEmail', 'visitorRole', 'visitorObjective', 'customerName'].forEach(function (id) {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.addEventListener('input', clearLoginError);
+                el.addEventListener('change', clearLoginError);
+            });
+            const investorCodeEl = document.getElementById('investorAccessCode');
+            if (investorCodeEl) {
+                investorCodeEl.addEventListener('input', clearInvestorLoginError);
+                investorCodeEl.addEventListener('change', clearInvestorLoginError);
+            }
+            const partnerCodeEl = document.getElementById('partnerAccessCode');
+            if (partnerCodeEl) {
+                partnerCodeEl.addEventListener('input', clearPartnerLoginError);
+                partnerCodeEl.addEventListener('change', clearPartnerLoginError);
+            }
+            const emailEl = document.getElementById('visitorEmail');
+            if (emailEl) {
+                emailEl.addEventListener('input', function () {
+                    visitorEmailManuallyEdited = true;
+                    updatePortalAuthVisibility();
+                });
+                emailEl.addEventListener('change', function () {
+                    visitorEmailManuallyEdited = true;
+                    updatePortalAuthVisibility();
+                });
+            }
+            document.getElementById('customerName')?.addEventListener('change', updatePortalAuthVisibility);
+            const founderSession = readFounderSessionState();
+            if (founderSession && founderSession.email) {
+                openLoginModal();
+                return;
+            }
+            updatePortalAuthVisibility();
+            // Hero industrial circle (and any deep-link) opens this same form
+            try {
+                const params = new URLSearchParams(window.location.search || '');
+                if (params.get('openPortal') === '1' || params.get('portal') === '1') {
+                    openLoginModal();
+                    params.delete('openPortal');
+                    params.delete('portal');
+                    const nextQuery = params.toString();
+                    const cleanUrl = window.location.pathname + (nextQuery ? ('?' + nextQuery) : '') + (window.location.hash || '');
+                    window.history.replaceState({}, document.title, cleanUrl);
+                }
+            } catch (_e) {}
+        });
+</script>
+
+    <audio class="ue-page-unity-audio" preload="metadata" src="assets/audio/unity-home-intro.mp3"></audio>
+    <script>
+    (function () {
+      var audio = document.querySelector('audio.ue-page-unity-audio');
+      var startBtn = document.querySelector('.ue-audio-start');
+      var resetBtn = document.querySelector('.ue-audio-reset');
+      if (!audio || !startBtn) return;
+      function setPressed(on) {
+        startBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        startBtn.textContent = on ? 'Stop' : 'Start';
+      }
+      startBtn.addEventListener('click', function () {
+        if (audio.paused) {
+          audio.play().then(function () { setPressed(true); }).catch(function () {});
+        } else {
+          audio.pause();
+          setPressed(false);
+        }
+      });
+      if (resetBtn) {
+        resetBtn.addEventListener('click', function () {
+          audio.pause();
+          try { audio.currentTime = 0; } catch (e) {}
+          setPressed(false);
+        });
+      }
+      audio.addEventListener('ended', function () { setPressed(false); });
+    })();
+    </script>
+
+</body>
+</html>

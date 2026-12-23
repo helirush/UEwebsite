@@ -28,7 +28,8 @@
     "Unity Energy Electrical Intelligence",
     "Maxwellian Intelligence",
     "USSI Communication",
-    "Partner Access"
+    "Partner Access",
+    "FosterFarms Livingston"
   ]);
   var ELECTRICAL_TITLE_VARIANTS = [
     "Electrical Intelligence",
@@ -145,7 +146,18 @@
     "USSI Communication": "private-ussi-communication",
     "Partner Access": "private-partner-access",
     "Foster Farms Electrical Intelligence": "private",
+    "FosterFarms Livingston": "private-fosterfarmslivingston",
+    "Foster Farms Livingston": "private-fosterfarmslivingston",
     "2025 Cherry Energy Regulatory": "private-2025-cherry-energy-regulatory"
+  });
+  // Shells that exist in eWebmaster share/ and must be on production for iMessage.
+  // Custom Message Titles invent private-{slug}.html — if missing, link 404s and Messages shows bare domain.
+  var PUBLISHED_PRIVATE_SHELL_SLUGS = Object.freeze({
+    "private": true,
+    "private-ussi-communication": true,
+    "private-partner-access": true,
+    "private-2025-cherry-energy-regulatory": true,
+    "private-fosterfarmslivingston": true
   });
   // Maps runtime kind keys to master base-card assets in:
   // UnityEnergy/assets/images/share-card-bases/
@@ -794,12 +806,22 @@
     }
     // Custom private MESSAGE TITLE → dedicated shell slug.
     // iMessage only reads static og:title; generic private.html says "Private Confidential".
-    // Shell file must exist as private-{slug}.html (message title baked into OG).
+    // Shell file must exist as private-{slug}.html (message title baked into OG) AND be promoted.
     var slug = normalizedTitleKey.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
     if (slug && slug !== "privateconfidential" && slug !== "private") {
       return "private-" + slug;
     }
     return "private";
+  }
+
+  function isPublishedPrivateShellSlug(slug) {
+    var key = String(slug || "").trim().toLowerCase();
+    if (!key) return false;
+    return PUBLISHED_PRIVATE_SHELL_SLUGS[key] === true;
+  }
+
+  function buildPrivateShellSlugForTitle(titleText) {
+    return resolvePrivateTemplateSlugForTitle(titleText);
   }
 
   function normalizeAccessId(value) {
@@ -971,11 +993,17 @@
     if (selectedTitle) {
       shareUrl.searchParams.set("ue_title", selectedTitle);
     }
+    var shellPublished = true;
+    if (String(templateSlug || "").indexOf("private") === 0) {
+      shellPublished = isPublishedPrivateShellSlug(templateSlug);
+    }
     return {
       type: selected,
       stampCode: stampCode,
       title: selectedTitle,
       cardImageFilename: cardImageFilename,
+      templateSlug: templateSlug,
+      shellPublished: shellPublished,
       url: shareUrl.toString()
     };
   }
@@ -1587,7 +1615,28 @@
       }
       var shellName = "";
       try { shellName = new URL(payload.url).pathname.split("/").pop(); } catch (_e) {}
-      setStatus(ok ? (payload.type.label + " link copied · " + payload.stampCode + " · " + payload.title + (shellName ? (" · " + shellName) : "")) : "Copy failed.");
+      if (ok) {
+        var typeLabel = payload.type && payload.type.label ? payload.type.label : "";
+        // Keep dropdown honest when Message Title forced a private shell.
+        if (payload.type && payload.type.key) {
+          typeSelect.value = payload.type.key;
+        }
+        if (payload.shellPublished === false) {
+          setStatus(
+            "Link copied but preview shell is NOT on production yet · " +
+            (shellName || payload.templateSlug || "private shell") +
+            " · Message Title needs Clerk mint + promote or iMessage shows bare unityenergy.com"
+          );
+        } else {
+          setStatus(
+            typeLabel + " link copied · " + payload.stampCode + " · " + payload.title +
+            (shellName ? (" · " + shellName) : "") +
+            " · compact pill (promote required for new shells)"
+          );
+        }
+      } else {
+        setStatus("Copy failed.");
+      }
     });
 
     function bindStealthHotspotTrigger(hotspot) {

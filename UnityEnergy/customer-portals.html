@@ -5,8 +5,8 @@
     <script src="passwords.js?v=20261102-dual-path-customer-1"></script>
     <script src="energy_behavior_explorer_config.js?v=20261103-direct-site-r1"></script>
     <script src="hume_auth_bootstrap.js?v=20260701r2"></script>
-    <script src="hume_character_config.js?v=20261103-voice-fix-1"></script>
-    <script src="clerk_voice_widget.js?v=20261103-voice-fix-1"></script>
+    <script src="hume_character_config.js?v=20261217010000"></script>
+    <script src="clerk_voice_widget.js?v=20261217010000"></script>
     <script src="public_release_flags.js?v=20260901a"></script>
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
@@ -969,10 +969,11 @@
 
 
         /* ===== PRIVATE ACCESS CENTER — Contact Us master parity 20261102 ===== */
-        /* Cream page letterbox; real geometry lives in 1512×982 design stage */
+        /* Cream page letterbox; real geometry lives in 1512×982 design stage.
+           PAC hero L/R: letterbox filled with same hero art (no cream side rails). */
         body.pac-body {
             margin: 0;
-            background: #f7f4eb;
+            background: #0c1410;
             color: rgba(58, 66, 48, 1);
             overflow: hidden;
         }
@@ -992,6 +993,23 @@
             overflow: hidden;
             z-index: 1;
         }
+        /* Full-bleed hero under scaled stage — L/R edges meet window frame */
+        body.pac-body .ue-viewport-shell {
+            background-color: #0c1410 !important;
+            background-image: var(--pac-hero-bleed, none) !important;
+            background-repeat: no-repeat !important;
+            background-position: center top !important;
+            background-size: cover !important;
+        }
+        body.pac-body .ue-viewport-shell::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                linear-gradient(90deg, rgba(8, 14, 10, 0.22) 0%, transparent 12%, transparent 88%, rgba(8, 14, 10, 0.22) 100%);
+        }
         .ue-design-stage,
         .ue-design-stage--pac {
             box-sizing: border-box !important;
@@ -1002,6 +1020,11 @@
             transform-origin: center center !important;
             background: #f7f4eb !important;
             overflow: hidden !important;
+            position: relative;
+            z-index: 1;
+        }
+        body.pac-body .ue-design-stage--pac {
+            background: transparent !important; /* let bleed art show in any residual gaps */
         }
         /* --- HEADER platform: full STAGE width only — Contact Us master parity --- */
         .ue-design-stage .nav-tabs-container,
@@ -1135,7 +1158,7 @@
             overflow: hidden !important;
             border: none !important;
             box-shadow: none !important;
-            background: #f7f4eb !important;
+            background: transparent !important;
         }
         .pac-art {
             display: block !important;
@@ -1145,6 +1168,12 @@
             object-position: center top !important;
             vertical-align: top;
             filter: none;
+        }
+        /* Stretch stage hero to kill any residual L/R cream inside stage */
+        body.pac-body .pac-stage,
+        body.pac-body .pac-art-wrap,
+        body.pac-body .pac-art {
+            min-width: 100% !important;
         }
         .ue-design-stage .ue-stage-footer,
         body.pac-body footer.ue-standard-footer {
@@ -2349,7 +2378,7 @@
             <a href="products-services.html" class="nav-tab-portal">Products and Services</a>
             <a href="electrical-energy-story.html" class="nav-tab-portal">Energy Field Story</a>
             <a href="customer-portals.html" class="nav-tab-portal active">Private Access</a>
-            <a href="maxwellian.html" class="nav-tab-maxwellian">Maxwellian Library</a>
+            <a href="maxwellian.html" class="nav-tab-maxwellian">Maxwellian News</a>
             <a href="contact-us.html" class="nav-tab-portal">Contact Us</a>
         </div>
     </div>
@@ -2357,10 +2386,12 @@
         <div class="pac-art-wrap">
             <img
                 class="pac-art"
-                src="assets/images/ueprivateaccess_61102.png?v=20261102-art-refresh-4"
+                src="assets/images/ueprivateaccess_61102.png?v=20261214-ps-refresh-1"
                 width="2388"
                 height="1656"
                 alt="Unity Energy Private Access Center — gateway for Partners, Customers, and Investors"
+                decoding="async"
+                fetchpriority="high"
             >
             <div class="pac-overlay">
                 <div class="pac-card-frame">
@@ -2612,7 +2643,9 @@ function renderEnergyBehaviorExplorer() {
                     // Direct to site hero / customer portal (no interim intro step)
                     const path = card.portalPath || card.introPath;
                     if (!path) return;
-                    window.location.href = path;
+                    window.location.href = (typeof resolvePortalDestination === 'function')
+                        ? resolvePortalDestination(path)
+                        : path;
                 });
                 return btn;
             }
@@ -2907,6 +2940,29 @@ function renderEnergyBehaviorExplorer() {
         const ALL_ACCESS_EMAIL_DOMAINS = new Set(['unityenergy.com', 'accentzinc.com']);
         const DEFAULT_INVESTOR_PORTAL_PATH = './customer-portal/investor-center/index.html';
         const DEFAULT_PARTNER_PORTAL_PATH = './customer-portal/partner-center/ussi/index.html';
+        // passwords.js / explorer config use ../Customers/... relative to UnityEnergy/.
+        // That works when the page URL is /UnityEnergy/customer-portals.html (eWebmaster or prod root).
+        // It 404s when UnityEnergy is the HTTP server root (:8801) because ../ escapes the root.
+        // Local fix: UnityEnergy/Customers -> ../Customers symlink + rewrite ../Customers/ → Customers/.
+        function resolvePortalDestination(path) {
+            const raw = String(path || '').trim();
+            if (!raw) return raw;
+            if (/^https?:\/\//i.test(raw) || raw.startsWith('//')) return raw;
+            try {
+                const pageUrl = new URL(window.location.href);
+                const pageDir = new URL('./', pageUrl);
+                const underUnityEnergyFolder = /\/UnityEnergy\//i.test(pageUrl.pathname);
+                let rel = raw;
+                if (!underUnityEnergyFolder && /^\.\.\/Customers\//i.test(raw)) {
+                    rel = raw.replace(/^\.\.\/Customers\//i, 'Customers/');
+                } else if (underUnityEnergyFolder && /^Customers\//i.test(raw)) {
+                    rel = '../' + raw;
+                }
+                return new URL(rel, pageDir).href;
+            } catch (_err) {
+                return raw;
+            }
+        }
         const CUSTOMER_EMAIL_DOMAIN_ALLOWLIST = {
             fosterfarms: ['fosterfarms.com'],
             norfolkiron: ['norfolkiron.com', 'norfolkironmetal.com'],
@@ -3217,7 +3273,7 @@ function renderEnergyBehaviorExplorer() {
                 customerName: matched.name,
                 customerSlug: matched.slug,
             });
-            window.location.href = matched.path;
+            window.location.href = resolvePortalDestination(matched.path);
         }
         function attemptInvestorAccess() { attemptCodeLaneAccess('investor'); }
         function attemptPartnerAccess() { attemptCodeLaneAccess('partner'); }
@@ -3549,7 +3605,11 @@ function renderEnergyBehaviorExplorer() {
                 }
             }
             if (portalAccessButton) {
-                portalAccessButton.textContent = 'Enter Study Explorer →';
+                // Do not clobber Quick Access label — path owns the CTA wording.
+                const accessPath = (typeof getCustomerAccessPath === 'function') ? getCustomerAccessPath() : 'visitor';
+                portalAccessButton.textContent = accessPath === 'quick'
+                    ? 'Open My Facility Portal →'
+                    : 'Enter Study Explorer →';
             }
             if (placeholderOption) {
                 placeholderOption.textContent = allAccessEmail ? 'Select Customer Portal' : 'Select Company or Guest';
@@ -3790,7 +3850,7 @@ function renderEnergyBehaviorExplorer() {
                     }
                 }
             } catch (_err) {}
-            window.location.href = destinationPath;
+            window.location.href = resolvePortalDestination(destinationPath);
         }
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Enter') {
@@ -3887,6 +3947,6 @@ function renderEnergyBehaviorExplorer() {
     })();
     </script>
 
-    <script src="assets/js/ue_viewport_fit.js?v=20261102-pac-accordion-1"></script>
+    <script src="assets/js/ue_viewport_fit.js?v=20261214-pac-bleed-lr-1"></script>
 </body>
 </html>

@@ -102,16 +102,30 @@
     return { shell: shell, stage: stage };
   }
 
+  function applyPacHeroBleed(shell) {
+    if (!shell || !document.body.classList.contains('pac-body')) return;
+    var art = document.querySelector('img.pac-art');
+    var src = art && (art.currentSrc || art.getAttribute('src'));
+    if (!src) return;
+    // Absolute-ish URL so CSS var works after move into stage
+    try {
+      src = new URL(src, window.location.href).href;
+    } catch (_e) {}
+    document.documentElement.style.setProperty('--pac-hero-bleed', 'url("' + src.replace(/"/g, '\\"') + '")');
+    shell.classList.add('ue-viewport-shell--pac-bleed');
+  }
+
   function fit() {
     var parts = ensureStage();
     if (!parts || !parts.shell || !parts.stage) return;
 
     var shell = parts.shell;
     var stage = parts.stage;
+    var isPac = document.body.classList.contains('pac-body');
 
     // Always full-viewport letterbox shell (Home behavior)
     shell.style.cssText = '';
-    shell.className = 'ue-viewport-shell';
+    shell.className = 'ue-viewport-shell' + (isPac ? ' ue-viewport-shell--pac-bleed' : '');
 
     var sw = shell.clientWidth || window.innerWidth;
     var sh = shell.clientHeight || window.innerHeight;
@@ -121,6 +135,10 @@
     stage.style.width = DESIGN_W + 'px';
     stage.style.height = DESIGN_H + 'px';
     stage.style.transform = 'scale(' + scale + ')';
+
+    // Private Access: fill L/R window edges with hero art (no cream side rails).
+    // Top nav stays on the same stage band as sibling pages.
+    if (isPac) applyPacHeroBleed(shell);
 
     document.documentElement.style.setProperty('--ue-fit-scale', String(scale));
     document.documentElement.style.setProperty('--ue-design-w', DESIGN_W + 'px');

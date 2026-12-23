@@ -8647,13 +8647,16 @@ function resolveLiveSessionEndpoint(preferred) {
   }
 
   function shouldUseUnityStartGate(cfg) {
+    // Always require one traveler tap before Live getUserMedia.
+    // Auto-start without a gesture left desktop Clerk silent (Waiting on Clerk loop).
+    if (cfg && cfg.force_unity_start_gate === false) return false;
     if (cfg && typeof cfg.force_unity_start_gate === "boolean") {
       return cfg.force_unity_start_gate;
     }
     if (cfg && typeof cfg.use_unity_start_gate === "boolean") {
       return cfg.use_unity_start_gate;
     }
-    return isAppleMobileWebKitBrowser();
+    return true;
   }
   function shouldRunMicPreflight(cfg) {
     if (cfg && typeof cfg.preflight_microphone_on_launch === "boolean") {
@@ -10326,22 +10329,62 @@ function resolveLiveSessionEndpoint(preferred) {
     });
   }
 
+  function isUnityEnergyNestedPath() {
+    try {
+      const path = String((window.location && window.location.pathname) || "");
+      if (/\/UnityEnergy(\/|$)/i.test(path)) return true;
+      const base = getUnityEnergyAssetBaseHref();
+      if (base && /\/UnityEnergy\//i.test(base)) return true;
+    } catch (_e) {}
+    return false;
+  }
+
+  /** Dual-root safe: :8801 UnityEnergy root uses /openai_renderer; monorepo uses /UnityEnergy/openai_renderer */
+  function resolveOpenAiRendererEmbedUrl(preferred) {
+    const version = "20261216220000";
+    const nested = isUnityEnergyNestedPath();
+    const rootPath = "/openai_renderer/index.html?v=" + version;
+    const nestedPath = "/UnityEnergy/openai_renderer/index.html?v=" + version;
+    let raw = coerceText(preferred);
+    if (!raw || /hume_renderer/i.test(raw)) {
+      return nested ? nestedPath : rootPath;
+    }
+    // Relative paths under /Customers etc. → force absolute renderer
+    if (raw.charAt(0) !== "/" && !/^https?:/i.test(raw) && /openai_renderer/i.test(raw)) {
+      return nested ? nestedPath : rootPath;
+    }
+    // Config still ships nested absolute path — rewrite when property root is UnityEnergy (:8801/:8441)
+    if (!nested && /\/UnityEnergy\/openai_renderer/i.test(raw)) {
+      try {
+        if (/^https?:/i.test(raw)) {
+          const u = new URL(raw);
+          u.pathname = u.pathname.replace(/\/UnityEnergy\/openai_renderer/i, "/openai_renderer");
+          if (!u.searchParams.get("v")) u.searchParams.set("v", version);
+          return u.toString();
+        }
+      } catch (_u) {}
+      return rootPath;
+    }
+    return raw;
+  }
+
   function composeEmbedUrl(cfg, launchSession) {
-    let rawUrl = (cfg.embed_url || "").trim();
-    if (!rawUrl) rawUrl = "/UnityEnergy/openai_renderer/index.html?v=20261020-traveler-ready-1";
-    // Customer pages must never resolve openai_renderer relative to /Customers/...
-    if (/openai_renderer/i.test(rawUrl) && rawUrl.charAt(0) !== "/" && !/^https?:/i.test(rawUrl)) {
-      rawUrl = "/UnityEnergy/openai_renderer/index.html?v=20261020-traveler-ready-1";
-    }
-    if (/hume_renderer/i.test(rawUrl)) {
-      rawUrl = "/UnityEnergy/openai_renderer/index.html?v=20261020-traveler-ready-1";
-    }
+    let rawUrl = resolveOpenAiRendererEmbedUrl(
+      (cfg && (cfg.embed_url || cfg.openai_embed_url)) || ""
+    );
     let url;
     try {
+      const assetBase = getUnityEnergyAssetBaseHref();
       const baseHref =
-        getUnityEnergyAssetBaseHref() ||
-        (window.location.origin ? window.location.origin + "/UnityEnergy/" : window.location.href);
+        assetBase ||
+        (window.location.origin
+          ? window.location.origin + (isUnityEnergyNestedPath() ? "/UnityEnergy/" : "/")
+          : window.location.href);
       url = new URL(rawUrl, baseHref);
+      // Final guard: never keep nested renderer path on dual-root property servers
+      if (!isUnityEnergyNestedPath() && /\/UnityEnergy\/openai_renderer/i.test(url.pathname)) {
+        url.pathname = url.pathname.replace(/\/UnityEnergy\/openai_renderer/i, "/openai_renderer");
+      }
     } catch (_err) {
       return "";
     }
@@ -11476,6 +11519,15 @@ function resolveLiveSessionEndpoint(preferred) {
         true
       );
       setStartButtonVisible(false);
+      // Parent already has mic gesture — nudge iframe audio + greeting
+      try { postToWidgetFrame({ type: "unlock_audio" }); } catch (_u) {}
+      window.setTimeout(function () {
+        try { postToWidgetFrame({ type: "force_greeting" }); } catch (_g1) {}
+      }, 700);
+      window.setTimeout(function () {
+        try { postToWidgetFrame({ type: "force_greeting" }); } catch (_g2) {}
+        try { postToWidgetFrame({ type: "unlock_audio" }); } catch (_u2) {}
+      }, 2200);
       window.setTimeout(function () {
         const modalEl = document.getElementById("clerkVoiceModal");
         if (!modalEl || !modalEl.classList.contains("active")) return;

@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Norfolk Iron & Metal - Energy Field Analysis Portal</title>
+    <script src="../../UnityEnergy/hume_auth_bootstrap.js"></script>
+    <script src="../../UnityEnergy/hume_character_config.js"></script>
+    <script src="../../UnityEnergy/clerk_voice_widget.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+            line-height: 1.6;
+            color: rgba(44, 62, 80, 1);
+            background: rgba(248, 249, 250, 1);
+        }
+
+        header {
+            background: linear-gradient(135deg, rgba(0, 51, 102, 1) 0%, rgba(0, 82, 147, 1) 100%);
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px solid rgba(200, 200, 200, 1);
+        }
+
+        .logo {
+            font-size: 1.8em;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .logo span {
+            color: rgba(200, 200, 200, 1);
+        }
+
+        nav {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .back-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: rgba(200, 200, 200, 1);
+            color: rgba(0, 51, 102, 1);
+            text-decoration: none;
+            font-weight: 700;
+            border-radius: 6px;
+            border: 2px solid rgba(0, 51, 102, 1);
+            transition: all 0.3s;
+            text-transform: uppercase;
+            font-size: 0.9em;
+        }
+
+        .back-btn:hover {
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 82, 147, 0.4);
+        }
+
+        .hero {
+            background: linear-gradient(135deg, rgba(0, 51, 102, 1) 0%, rgba(0, 82, 147, 1) 100%);
+            position: relative;
+            color: white;
+            padding: 0;
+            min-height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 8px solid rgba(200, 200, 200, 1);
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.4) 100%);
+        }
+
+        .hero-logo {
+            position: absolute;
+            top: 30px;
+            left: 40px;
+            z-index: 2;
+            max-width: 200px;
+            height: auto;
+            background: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            font-family: 'Times New Roman', Times, serif;
+            max-width: 900px;
+            padding: 60px 40px;
+        }
+
+        .hero h1 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            font-weight: 700;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.8);
+            color: rgba(200, 200, 200, 1);
+            letter-spacing: 2px;
+        }
+        .hero h2 {
+            font-size: 4em;
+            margin-bottom: 20px;
+            font-weight: 900;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.8);
+            color: white;
+            letter-spacing: 2px;
+            white-space: nowrap;
+        }
+        
+        .hero p {
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            font-weight: 400;
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            margin-bottom: 40px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+
+        section {
+            margin: 60px 0;
+        }
+
+        .section-title {
+            font-size: 2.2em;
+            color: rgba(0, 51, 102, 1);
+            margin-bottom: 0px;
+            text-align: center;
+            font-weight: 700;
+        }
+        .section-subtitle {
+            font-size: 1.7em;
+            color: rgba(0, 82, 147, 1);
+            letter-spacing: 2px;
+            margin-bottom: 0px;
+            text-align: center;
+            font-weight: 500;
+        }
+        .sites-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 40px;
+            margin: 50px 0;
+        }
+
+        .site-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            flex-direction: column;
+            text-decoration: none;
+            color: inherit;
+            border-top: 5px solid rgba(200, 200, 200, 1);
+        }
+
+        .site-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0, 82, 147, 0.2);
+        }
+
+        .site-header {
+            background: linear-gradient(135deg, rgba(0, 51, 102, 1) 0%, rgba(0, 40, 80, 1) 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .site-name {
+            font-size: 1.9em;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .site-location {
+            font-size: 1.4em;
+            color: rgba(200, 200, 200, 1);
+            opacity: 0.95;
+        }
+
+        .site-content {
+            padding: 30px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(135deg, rgba(248, 249, 250, 1) 0%, rgba(233, 236, 239, 1) 50%, rgba(222, 226, 230, 1) 100%);
+        }
+
+        .site-description {
+            color: rgba(102, 102, 102, 1);
+            font-size: 1.05em;
+            line-height: 1.8;
+            margin-bottom: 25px;
+            flex: 1;
+        }
+
+        .site-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+            padding: 20px 0;
+            border-top: 1px solid rgba(238, 238, 238, 1);
+            border-bottom: 1px solid rgba(238, 238, 238, 1);
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: rgba(0, 51, 102, 1);
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: rgba(153, 153, 153, 1);
+        }
+
+        .site-btn {
+            display: inline-block;
+            padding: 14px 28px;
+            background: linear-gradient(135deg, rgba(0, 51, 102, 1) 0%, rgba(0, 82, 147, 1) 100%);
+            color: white;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.2em;
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 2px solid rgba(200, 200, 200, 1);
+        }
+
+        /* Disable navigation for not-yet-live sites */
+        .site-card.coming-soon {
+            opacity: 0.6;
+            cursor: default;
+            pointer-events: none;
+        }
+
+        .site-card.coming-soon:hover {
+            transform: none;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .site-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 82, 147, 0.4);
+        }
+        
+        /* Latest Report Section */
+        .latest-report {
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .latest-report h3 {
+            font-size: 1.5em;
+            color: rgba(0, 51, 102, 1);
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .latest-report .report-name {
+            font-size: 1.3em;
+            color: rgba(0, 82, 147, 1);
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .latest-report .report-desc {
+            font-size: 1em;
+            color: rgba(102, 102, 102, 1);
+            margin-bottom: 20px;
+        }
+
+        .info-section {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            margin: 40px 0;
+            border-left: 5px solid rgba(0, 82, 147, 1);
+        }
+
+        .info-section h3 {
+            color: rgba(0, 51, 102, 1);
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+
+        .info-section p {
+            color: rgba(102, 102, 102, 1);
+            font-size: 1.05em;
+            line-height: 1.8;
+        }
+
+        footer {
+            background: rgba(0, 51, 102, 1);
+            color: white;
+            text-align: center;
+            padding: 30px;
+            margin-top: 60px;
+            border-top: 3px solid rgba(200, 200, 200, 1);
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            nav {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .hero h1 {
+                font-size: 2em;
+            }
+
+            .hero p {
+                font-size: 1.1em;
+            }
+
+            section {
+                margin: 40px 0;
+            }
+
+            .sites-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">⚡ <span>NORFOLK</span> IRON & METAL</div>
+        <nav>
+            <a href="../../UnityEnergy/customer-portals.html" class="back-btn">Customer Portals</a>
+            <a href="../../UnityEnergy/index.html" class="back-btn">Unity Home</a>
+        </nav>
+    </header>
+
+    <div class="hero">
+        <img src="norfolk-iron-logo.png" alt="Norfolk Iron & Metal Logo" class="hero-logo">
+        <div class="hero-content">
+            <p>Steel Service Center Facilities</p>
+            <h1>Electrical Energy Field Behavior</h1>
+            <h2>SITE ENERGY DATA LIBRARIES</h2>
+        </div>
+    </div>
+
+    <div class="container">
+        <section>
+            <h2 class="section-title">Understanding True Electrical Energy Ownership</h2>
+            <h2 class="section-subtitle">select the site to enter</h2>
+
+            <div class="sites-grid">
+
+                <!-- Catoosa Site - LIVE -->
+                <a href="./Catoosa_Site/index.html" class="site-card">
+                    <div class="site-header">
+                        <div class="site-name">Catoosa Facility</div>
+                        <div class="site-location">Catoosa, Oklahoma</div>
+                    </div>
+                    <div class="site-content">
+                        <div class="latest-report">
+                            <h3>Latest Report</h3>
+                            <div class="report-name">April 2026</div>
+                            <div class="report-desc">30-day Full Site Analysis</div>
+                        </div>
+                        <div class="site-btn">Explore →</div>
+                    </div>
+                </a>
+
+                <!-- Greeley Site - Available -->
+                <a href="./Greeley_Site/index.html" class="site-card">
+                    <div class="site-header">
+                        <div class="site-name">Greeley Facility</div>
+                        <div class="site-location">Greeley, Colorado</div>
+                    </div>
+                    <div class="site-content">
+                        <div class="latest-report">
+                            <h3>Latest Report</h3>
+                            <div class="report-name">February 2026</div>
+                            <div class="report-desc">30-day Full Site Analysis</div>
+                        </div>
+                        <div class="site-btn">Explore →</div>
+                    </div>
+                </a>
+
+                <!-- Norfolk HQ Site - Coming Soon -->
+                <a href="./Norfolk_Site/" class="site-card coming-soon">
+                    <div class="site-header">
+                        <div class="site-name">Norfolk Headquarters</div>
+                        <div class="site-location">Norfolk, Nebraska</div>
+                    </div>
+                    <div class="site-content">
+                        <div class="latest-report">
+                            <h3>Latest Report</h3>
+                            <div class="report-name">March 2026</div>
+                            <div class="report-desc">30-day Full Site Analysis</div>
+                        </div>
+                        <button class="site-btn" disabled style="opacity: 0.5; cursor: not-allowed;">Coming Soon</button>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <section>
+            <div class="info-section">
+                <h3>About Norfolk Iron & Metal Energy Analysis</h3>
+                <p>
+                    Unity Energy provides comprehensive electrical field analysis across Norfolk Iron & Metal's operations. 
+                    Each site is monitored with dedicated study teams analyzing energy consumption, thermal patterns, 
+                    and voltage stability. Our multi-site approach enables facility managers to understand their electrical 
+                    systems and identify optimization opportunities across all steel service center locations.
+                </p>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Unity Energy. All rights reserved.</p>
+        <p>Transforming how facilities understand their electrical systems.</p>
+    </footer>
+    <script>
+        (function () {
+            try {
+                const context = {
+                    customer_slug: "norfolkiron",
+                    customer_name: "Norfolk Iron & Metal",
+                    source_path: window.location.pathname,
+                    selected_at: new Date().toISOString()
+                };
+                window.localStorage.setItem("maxwellian_clerk_customer_context_v1", JSON.stringify(context));
+                window.maxwellianClerkCustomerContext = context;
+            } catch (_err) {
+                // ignore storage failures
+            }
+        })();
+    </script>
+<script src="../../UnityEnergy/founder_share_panel.js?v=20260901a" onerror="this.onerror=null;this.src='https://unityenergy.com/UnityEnergy/founder_share_panel.js?v=20260901a';"></script>
+
+<script>
+/* UE portal return-path fixer (UE-as-root + nested /UnityEnergy/) */
+(function(){
+  if (window.__UE_PORTAL_RETURN_LOADED__) return;
+  window.__UE_PORTAL_RETURN_LOADED__ = true;
+  var s = document.createElement('script');
+  s.async = false;
+  var p = location.pathname || '';
+  if (/\/UnityEnergy\//i.test(p)) s.src = '/UnityEnergy/ue_portal_return.js?v=20261217-return-1';
+  else s.src = '/ue_portal_return.js?v=20261217-return-1';
+  s.onerror = function () {
+    var s2 = document.createElement('script');
+    s2.src = (/\/UnityEnergy\//i.test(p) ? '/ue_portal_return.js' : '/UnityEnergy/ue_portal_return.js') + '?v=20261217-return-1';
+    document.head.appendChild(s2);
+  };
+  document.head.appendChild(s);
+})();
+</script>
+
+</body>
+</html>

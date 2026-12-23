@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="hume_auth_bootstrap.js?v=20260701r2"></script>
-    <script src="hume_character_config.js?v=20261103-voice-fix-1"></script>
-    <script src="clerk_voice_widget.js?v=20261103-voice-fix-1"></script>
+    <script src="hume_character_config.js?v=20261216220000"></script>
+    <script src="clerk_voice_widget.js?v=20261216220000"></script>
     <script src="public_release_flags.js?v=20260901a"></script>
     <title>Electrical Energy Story | Unity Energy</title>
     <style>
@@ -20,8 +20,9 @@
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
             line-height: 1.6;
-            color: rgba(58, 66, 48, 1);
-            background: linear-gradient(180deg, rgba(245, 242, 233, 1) 0%, rgba(242, 239, 229, 1) 100%);
+            color: rgba(48, 56, 38, 1);
+            /* UE_STORY_TONE_DARK 2026-12-14: match Contact / Private Access / Maxwellian News depth — cool parchment, not hot pink cream */
+            background: linear-gradient(180deg, #e6e2d4 0%, #ddd8c8 48%, #d5d0bf 100%);
             position: relative;
             overflow-x: hidden;
         }
@@ -177,8 +178,8 @@
         .nav-tab-portal:hover,
         .nav-tab-maxwellian:hover {
             border-color: rgba(98, 123, 69, 0.72);
-            background-color: rgba(216, 227, 199, 0.92);
-            background-image: linear-gradient(180deg, rgba(236, 242, 226, 0.96) 0%, rgba(196, 214, 174, 0.92) 100%);
+            background-color: rgba(245, 239, 220, 0.92);
+            background-image: linear-gradient(180deg, rgba(252, 249, 238, 0.96) 0%, rgba(236, 219, 176, 0.92) 100%);
             color: rgba(48, 71, 35, 0.98);
             box-shadow: 0 6px 14px rgba(50, 67, 32, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.62);
             transform: translateY(-1px);
@@ -208,14 +209,16 @@
         }
 
         .page-header {
-            background: linear-gradient(180deg, rgba(237, 229, 211, 1) 0%, rgba(214, 223, 192, 1) 100%);
-            color: rgba(58, 66, 48, 1);
+            /* Deep Unity green hero — parity with Maxwellian News / industrial portal tone */
+            background: linear-gradient(135deg, rgba(42, 58, 12, 0.99) 0%, rgba(63, 86, 18, 0.97) 42%, rgba(88, 116, 34, 0.94) 78%, rgba(110, 132, 48, 0.90) 100%);
+            color: rgba(244, 238, 212, 0.98);
             padding: 40px 20px 44px;
-            border-bottom: 1px solid rgba(216, 209, 190, 0.74);
+            border-bottom: 1px solid rgba(28, 40, 10, 0.85);
             text-align: center;
             position: relative;
             overflow: hidden;
             isolation: isolate;
+            box-shadow: inset 0 -18px 40px rgba(18, 28, 6, 0.28);
         }
         .page-header::before {
             content: none;
@@ -231,9 +234,9 @@
             background-repeat: no-repeat;
             background-size: contain;
             background-position: right top;
-            opacity: 0.26;
-            filter: grayscale(100%) contrast(1.04) brightness(0.9);
-            mix-blend-mode: multiply;
+            opacity: 0.22;
+            filter: grayscale(70%) contrast(1.08) brightness(1.35) saturate(0.45);
+            mix-blend-mode: screen;
             -webkit-mask-image: radial-gradient(120% 120% at 84% 28%, rgba(0, 0, 0, 0.98) 22%, rgba(0, 0, 0, 0.84) 46%, rgba(0, 0, 0, 0.38) 66%, transparent 86%);
             -webkit-mask-repeat: no-repeat;
             mask-image: radial-gradient(120% 120% at 84% 28%, rgba(0, 0, 0, 0.98) 22%, rgba(0, 0, 0, 0.84) 46%, rgba(0, 0, 0, 0.38) 66%, transparent 86%);
@@ -251,16 +254,18 @@
             letter-spacing: 0.4px;
             line-height: 1.15;
             margin-bottom: 12px;
+            color: rgba(250, 244, 220, 0.98);
+            text-shadow: 0 2px 10px rgba(12, 20, 4, 0.35);
         }
         .page-subtitle {
             max-width: 1080px;
             margin: 20px auto 0;
             font-size: clamp(1.2rem, 1.9vw, 1.6rem);
-            color: rgba(64, 77, 40, 0.98);
+            color: rgba(236, 230, 200, 0.94);
             line-height: 1.42;
             font-weight: 700;
             letter-spacing: 0.01em;
-            text-shadow: 0 1px 0 rgba(255, 250, 235, 0.24);
+            text-shadow: 0 1px 6px rgba(12, 20, 4, 0.28);
         }
         .page-subtitle-attribution {
             width: min(1080px, 92vw);
@@ -271,21 +276,26 @@
             letter-spacing: 0.08em;
             text-transform: uppercase;
             font-weight: 700;
-            color: rgba(70, 84, 45, 0.92);
+            color: rgba(220, 206, 150, 0.88);
         }
 
+        /* UE_STORY_TONE_DARK 2026-12-14: hero deep green like Maxwellian News; body cool parchment (not pink cream) */
+        /* Base story panel: +80px each side vs prior 1300 (→ 1460) for timeline room */
         .timeline-shell {
-            max-width: 1300px;
+            max-width: 1460px;
             margin: 34px auto 0;
-            padding: 0 20px 20px;
+            padding: 0 18px 28px;
+            width: min(1460px, calc(100% - 24px));
         }
         .timeline-intro {
-            background: rgba(255, 255, 255, 0.92);
-            border: 1px solid rgba(181, 193, 150, 1);
-            border-radius: 16px;
-            padding: 24px 24px 22px;
+            background: linear-gradient(180deg, rgba(248, 245, 234, 0.98) 0%, rgba(240, 236, 222, 0.97) 100%);
+            border: 1.5px solid rgba(150, 130, 78, 0.38);
+            border-radius: 18px;
+            padding: 26px 28px 24px;
             margin-bottom: 22px;
-            box-shadow: 0 7px 22px rgba(39, 52, 7, 0.08);
+            box-shadow:
+                0 1px 0 rgba(255, 255, 255, 0.55) inset,
+                0 10px 28px rgba(28, 36, 12, 0.12);
         }
         .timeline-intro-kicker {
             margin: 0 0 8px;
@@ -344,8 +354,8 @@
             margin-top: 16px;
             padding: 12px 14px;
             border-radius: 12px;
-            border: 1px solid rgba(184, 198, 147, 1);
-            background: linear-gradient(135deg, rgba(247, 251, 237, 0.95) 0%, rgba(236, 245, 212, 0.95) 100%);
+            border: 1.5px solid rgba(196, 163, 90, 0.42);
+            background: linear-gradient(180deg, rgba(252, 249, 238, 0.98) 0%, rgba(245, 239, 220, 0.96) 100%);
         }
         .field-intro-guidance-row {
             display: flex;
@@ -357,7 +367,7 @@
             font-size: 0.78rem;
             letter-spacing: 0.08em;
             text-transform: uppercase;
-            color: rgba(72, 89, 37, 0.95);
+            color: rgba(57, 74, 35, 0.95);
             font-weight: 800;
         }
         .field-intro-mode-group {
@@ -366,15 +376,15 @@
             gap: 8px;
         }
         .field-intro-mode-btn {
-            border: 1px solid rgba(168, 184, 129, 0.9);
+            border: 1.5px solid rgba(196, 163, 90, 0.45);
             border-radius: 999px;
             padding: 7px 12px;
             font-size: 0.78rem;
             letter-spacing: 0.03em;
             text-transform: uppercase;
             font-weight: 800;
-            color: rgba(72, 86, 39, 0.96);
-            background: rgba(244, 249, 232, 0.98);
+            color: rgba(57, 74, 35, 0.96);
+            background: linear-gradient(180deg, rgba(255, 252, 244, 0.98) 0%, rgba(248, 240, 220, 0.96) 100%);
             cursor: pointer;
             transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
         }
@@ -383,14 +393,14 @@
             box-shadow: 0 5px 11px rgba(52, 69, 21, 0.14);
         }
         .field-intro-mode-btn.active {
-            color: rgba(247, 251, 237, 1);
+            color: rgba(252, 249, 238, 1);
             background: linear-gradient(135deg, rgba(78, 111, 32, 0.98) 0%, rgba(49, 77, 19, 0.98) 100%);
             border-color: rgba(122, 156, 44, 0.95);
             box-shadow: 0 6px 14px rgba(45, 66, 18, 0.24);
         }
         .field-intro-audio-status {
             font-size: 0.9rem;
-            color: rgba(73, 87, 43, 0.95);
+            color: rgba(57, 74, 35, 0.92);
             line-height: 1.4;
             font-weight: 600;
             letter-spacing: 0.01em;
@@ -398,29 +408,30 @@
         .field-era-grid {
             display: grid;
             grid-template-columns: repeat(6, minmax(0, 1fr));
-            gap: 10px;
-            margin-top: 16px;
+            gap: 12px;
+            margin-top: 18px;
         }
         .field-era-button {
-            border: 1px solid rgba(183, 197, 145, 0.98);
-            border-radius: 12px;
-            padding: 11px 10px 10px;
-            background: rgba(251, 252, 248, 0.96);
+            border: 1.5px solid rgba(196, 163, 90, 0.38);
+            border-radius: 14px;
+            padding: 12px 12px 11px;
+            min-height: 6.25rem;
+            background: linear-gradient(180deg, rgba(255, 253, 248, 0.98) 0%, rgba(250, 246, 232, 0.96) 100%);
             display: grid;
             align-content: start;
-            gap: 5px;
+            gap: 6px;
             text-align: left;
-            color: rgba(62, 80, 28, 0.96);
+            color: rgba(55, 74, 28, 0.98);
             cursor: pointer;
-            min-height: 118px;
+            box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 2px 8px rgba(39, 52, 7, 0.05);
             transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
         }
         .field-era-button:hover,
         .field-era-button:focus-visible {
             transform: translateY(-2px);
-            border-color: rgba(145, 171, 86, 0.98);
-            box-shadow: 0 8px 16px rgba(69, 82, 41, 0.18);
-            background: rgba(243, 248, 231, 0.98);
+            border-color: rgba(196, 163, 90, 0.75);
+            box-shadow: 0 1px 0 rgba(255,255,255,0.85) inset, 0 8px 16px rgba(80, 55, 15, 0.12);
+            background: linear-gradient(180deg, rgba(255, 252, 244, 0.99) 0%, rgba(248, 241, 222, 0.97) 100%);
             outline: none;
         }
         .field-era-button.active {
@@ -448,7 +459,7 @@
             margin-top: 14px;
             border-radius: 12px;
             border: 1px solid rgba(183, 197, 145, 0.94);
-            background: rgba(247, 251, 237, 0.9);
+            background: rgba(252, 249, 238, 0.9);
             padding: 11px 12px 10px;
         }
         .field-era-detail-kicker {
@@ -537,11 +548,13 @@
         }
         .timeline-overview,
         .timeline-detail-panel {
-            background: rgba(255, 255, 255, 0.92);
-            border: 1px solid rgba(181, 193, 150, 1);
-            border-radius: 16px;
-            padding: 14px 14px 12px;
-            box-shadow: 0 7px 22px rgba(39, 52, 7, 0.08);
+            background: linear-gradient(180deg, rgba(255, 253, 248, 0.97) 0%, rgba(252, 249, 238, 0.95) 100%);
+            border: 1.5px solid rgba(196, 163, 90, 0.40);
+            border-radius: 18px;
+            padding: 16px 18px 14px;
+            box-shadow:
+                0 1px 0 rgba(255, 255, 255, 0.85) inset,
+                0 8px 24px rgba(39, 52, 7, 0.09);
         }
         .timeline-overview {
             position: relative;
@@ -1562,7 +1575,7 @@
             padding: 8px 10px;
             font-size: 0.82rem;
             color: rgba(76, 88, 47, 1);
-            background: rgba(247, 251, 237, 1);
+            background: rgba(252, 249, 238, 1);
             border-top: 1px solid rgba(178, 198, 133, 0.85);
         }
         .event-media-gallery {
@@ -1937,10 +1950,10 @@
         .hero-quote {
             width: min(1080px, 92vw);
             margin: 22px auto 14px;
-            color: rgba(114, 80, 20, 0.98);
+            color: rgba(236, 206, 129, 0.96);
             font-family: 'Times New Roman', Times, serif;
             font-style: italic;
-            text-shadow: 0 1px 0 rgba(255, 250, 235, 0.28);
+            text-shadow: 0 2px 12px rgba(10, 16, 4, 0.35);
         }
         .hero-quote-text {
             font-size: clamp(1.68rem, 2.5vw, 2.62rem);
@@ -1949,6 +1962,7 @@
             text-align: center;
             letter-spacing: 0.2px;
             margin: 0;
+            color: rgba(248, 236, 190, 0.97);
         }
         .hero-quote-author {
             font-size: clamp(1.52rem, 2.08vw, 2.28rem);
@@ -1957,9 +1971,9 @@
             text-align: right;
             width: 100%;
             margin: 1px 0 0;
-            color: rgba(102, 71, 17, 0.97);
+            color: rgba(228, 210, 150, 0.92);
             letter-spacing: 0.3px;
-            text-shadow: 0 1px 0 rgba(255, 250, 235, 0.32);
+            text-shadow: 0 2px 10px rgba(10, 16, 4, 0.3);
         }
 
         @media (max-width: 980px) {
@@ -2310,7 +2324,7 @@
     <meta property="og:title" content="Electrical Energy Story | Unity Energy">
     <meta property="og:description" content="A guided story of electrical energy—fields, industry, and why visibility matters for modern facilities.">
     <meta property="og:url" content="https://unityenergy.com/UnityEnergy/electrical-energy-story.html">
-    <meta property="og:image" content="https://unityenergy.com/UnityEnergy/assets/images/unity-icon-circle-512.png">
+    <meta property="og:image" content="https://unityenergy.com/UnityEnergy/assets/images/ue-og-share-1200.png?v=20261104-monogram-dg-1">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Electrical Energy Story | Unity Energy">
     <meta name="twitter:description" content="A guided story of electrical energy—fields, industry, and why visibility matters for modern facilities.">
@@ -2325,7 +2339,7 @@
             <a href="products-services.html" class="nav-tab-portal">Products and Services</a>
             <a href="electrical-energy-story.html" class="nav-tab-portal active">Energy Field Story</a>
             <a href="customer-portals.html" class="nav-tab-portal">Private Access</a>
-            <a href="maxwellian.html" class="nav-tab-maxwellian">Maxwellian Library</a>
+            <a href="maxwellian.html" class="nav-tab-maxwellian">Maxwellian News</a>
             <a href="contact-us.html" class="nav-tab-portal">Contact Us</a>
         </div>
     </div>
@@ -5253,5 +5267,9 @@
     })();
     </script>
 
+
+<!-- Maxwellian return control (only visible when from=maxwellian*) -->
+<script src="/Maxwellian/js/maxwellian_return_nav.js?v=20261127185307"></script>
+<script src="../Maxwellian/js/maxwellian_return_nav.js?v=20261127185307"></script>
 </body>
 </html>

@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <script src="passwords.js?v=20260922a"></script>
     <script src="hume_auth_bootstrap.js?v=20260701r2"></script>
-    <script src="hume_character_config.js?v=20261103-voice-fix-1"></script>
-    <script src="clerk_voice_widget.js?v=20261103-voice-fix-1"></script>
+    <script src="hume_character_config.js?v=20261217010000"></script>
+    <script src="clerk_voice_widget.js?v=20261217010000"></script>
     <script src="public_release_flags.js?v=20260901a"></script>
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
@@ -4945,7 +4945,7 @@
                 <a href="products-services.html" class="nav-tab-portal">Products and Services</a>
                 <a href="electrical-energy-story.html" class="nav-tab-portal">Energy Field Story</a>
                 <a href="customer-portals.html" class="nav-tab-portal">Private Access</a>
-                <a href="maxwellian.html" class="nav-tab-maxwellian">Maxwellian Library</a>
+                <a href="maxwellian.html" class="nav-tab-maxwellian">Maxwellian News</a>
                 <a href="contact-us.html" class="nav-tab-portal" data-ue-fast-nav="contact-us" onclick="return window.__ueFastNavToContact && window.__ueFastNavToContact(event)">Contact Us</a>
             </div>
         </div>
@@ -5286,11 +5286,16 @@
                 if (typeof event.stopPropagation === 'function') {
                     event.stopPropagation();
                 }
+                // While Visibility is speaking, lock company Unity voice out of page-click start
+                if (isVisibilityPrinciplePlaying()) {
+                    return;
+                }
                 const introAudio = document.getElementById('unityHomeIntroAudio');
                 if (introAudio && introAudio.paused && !introAudio.ended) {
                     if (!unityHomeIntroPrimed) {
                         playUnityHomeIntro();
                     } else {
+                        stopOtherHomepageUnityAudio('intro');
                         const playPromise = introAudio.play();
                         if (playPromise && typeof playPromise.catch === 'function') {
                             playPromise.catch(function () {});
@@ -5345,6 +5350,27 @@
             window.clearTimeout(unityVisibilityToEnergyFieldTimer);
             unityVisibilityToEnergyFieldTimer = null;
         }
+        function isUnityHomeIntroPlaying() {
+            const introAudio = document.getElementById('unityHomeIntroAudio');
+            return !!(introAudio && !introAudio.paused && !introAudio.ended);
+        }
+        function isVisibilityPrinciplePlaying() {
+            const visibilityAudio = document.getElementById('unityVisibilityPrincipleAudio');
+            if (unityVisibilityPlaybackActive) return true;
+            return !!(visibilityAudio && !visibilityAudio.paused && !visibilityAudio.ended);
+        }
+        function stopUnityHomeIntroAudio(resetPosition) {
+            const introAudio = document.getElementById('unityHomeIntroAudio');
+            clearUnityIntroToVisibilityTimer();
+            clearUnityIntroAutoRetryTimer();
+            if (introAudio) {
+                introAudio.pause();
+                if (resetPosition) {
+                    try { introAudio.currentTime = 0; } catch (_err) {}
+                }
+            }
+            setUnityIntroToggleState(false);
+        }
         function stopVisibilityPrincipleAudio(resetPosition) {
             const visibilityAudio = document.getElementById('unityVisibilityPrincipleAudio');
             clearVisibilityPlaybackTimer();
@@ -5354,6 +5380,11 @@
                 if (resetPosition) visibilityAudio.currentTime = 0;
             }
             setVisibilityAudioToggleState(false);
+        }
+        /** Only one Unity voice lane at a time on the homepage. */
+        function stopOtherHomepageUnityAudio(activeLane) {
+            if (activeLane !== 'intro') stopUnityHomeIntroAudio(false);
+            if (activeLane !== 'visibility') stopVisibilityPrincipleAudio(false);
         }
         function setUnityPostNarrationPulseState(isActive) {
             UNITY_POST_NARRATION_PULSE_SELECTORS.forEach(function (selector) {
@@ -5373,9 +5404,12 @@
         function playUnityHomeIntro() {
             const introAudio = document.getElementById('unityHomeIntroAudio');
             if (!introAudio || unityHomeIntroPrimed || !isUnityAutoTourActive()) return;
+            // Never talk over Visibility Principle
+            if (isVisibilityPrinciplePlaying()) return;
             unityHomeIntroPrimed = true;
             clearUnityIntroAutoRetryTimer();
             stopUnityPostNarrationPulse();
+            stopOtherHomepageUnityAudio('intro');
             const playPromise = introAudio.play();
             if (playPromise && typeof playPromise.catch === 'function') {
                 playPromise.catch(function () {
@@ -5404,14 +5438,15 @@
             introToggleBtn.classList.toggle('is-active', isPlaying);
             introToggleBtn.setAttribute('aria-label', isPlaying ? 'Stop Unity Audio' : 'Start Unity Audio');
         }
-        function toggleUnityHomeIntroPlayback() {
+function toggleUnityHomeIntroPlayback() {
             const introAudio = document.getElementById('unityHomeIntroAudio');
             if (!introAudio) return;
             if (!introAudio.paused && !introAudio.ended) {
                 introAudio.pause();
                 return;
             }
-            stopVisibilityPrincipleAudio(false);
+            // Exclusive: stop Visibility before company Unity overview starts
+            stopOtherHomepageUnityAudio('intro');
             stopUnityPostNarrationPulse();
             unityHomeIntroPrimed = true;
             if (introAudio.ended) {
@@ -5423,7 +5458,10 @@
                     setUnityIntroToggleState(false);
                     showSiteAccessBanner('Tap once to start Unity’s welcome overview.', 'warn');
                     const fallbackPlay = function () {
+                        if (isVisibilityPrinciplePlaying()) return;
                         window.setTimeout(function () {
+                            if (isVisibilityPrinciplePlaying()) return;
+                            stopOtherHomepageUnityAudio('intro');
                             introAudio.play().then(function () {
                                 setUnityIntroToggleState(true);
                             }).catch(function () {});
@@ -5468,10 +5506,9 @@
                 setVisibilityAudioToggleState(false);
                 return;
             }
-            clearVisibilityPlaybackTimer();
-            if (introAudio && !introAudio.paused) {
-                introAudio.pause();
-            }
+clearVisibilityPlaybackTimer();
+            // Exclusive: stop company Unity overview so Visibility never double-talks
+            stopOtherHomepageUnityAudio('visibility');
             visibilityAudio.pause();
             visibilityAudio.currentTime = 0;
             setVisibilityAudioToggleState(true);
@@ -5897,5 +5934,6 @@
 })();
 </script>
 
+<script src="/Maxwellian/js/maxwellian_return_nav.js?v=20261201013000"></script>
 </body>
 </html>

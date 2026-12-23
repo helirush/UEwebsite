@@ -1086,22 +1086,23 @@ window.MAXWELLIAN_HUME = {
   // Lock this modal to Clerk only (ignore runtime character overrides).
   lock_character_to_default: true,
   // Use branded launch gate so the renderer pre-session card stays hidden behind Clerk UI.
-  use_unity_start_gate: false, // Live/Vesper: desktop simple path — renderer requests mic
+  use_unity_start_gate: true, // one tap grants mic gesture — required for Live speech
+  force_unity_start_gate: true,
   unity_launch_ring_image_url: "assets/images/ClerkMaxwell_60423t.png",
-  // Keep desktop launch simple: let the realtime renderer request mic directly.
-  preflight_microphone_on_launch: false, // renderer getUserMedia on connect
+  // Parent preflight on Start tap; renderer still opens its own track after config.
+  preflight_microphone_on_launch: true,
   // OpenAI cognition defaults (used as text-generation guidance).
   // Keep false unless a production OpenAI realtime session backend is available.
   // Emergency public fallback: allow direct Hume connect attempts when runtime auth bootstrap is unavailable.
   // Absolute production endpoint first so Cognition Partner pathing cannot resolve relative /api to a 404.
-  hume_runtime_auth_endpoint: ""  // Host Voice Standard: Hume EVI retired; OpenAI relay only,
+  hume_runtime_auth_endpoint: "", // Host Voice Standard: Hume EVI retired; OpenAI relay only
   allow_hume_authless_connect: false,
   allow_openai_fallback: false,
   openai_session_endpoint: "https://openai-live-session.relay-3b0.workers.dev/api/openai/realtime/session",
   openai_live_session_endpoint: "https://openai-live-session.relay-3b0.workers.dev/api/openai/live/session",
   openai_live_api: true,
   voice_engine: "openai",
-  openai_embed_url: "/UnityEnergy/openai_renderer/index.html?v=20261103-voice-fix-1",
+  openai_embed_url: "/openai_renderer/index.html?v=20261216220000",
   openai_realtime_model: "gpt-live-1",
   // Phase 1 native OpenAI live voice: ash = credible mature male (not final Clerk acoustic lock).
   openai_voice: "vesper",
@@ -1110,7 +1111,7 @@ window.MAXWELLIAN_HUME = {
   openai_voice_instruction_set: "Clerk Maxwell is an exceptionally intelligent, thoughtful, charming, and quietly humorous Scottish gentleman, born in Edinburgh in 1831 and raised at Glenlair, his family's country estate in southwestern Scotland. His full name is James Clerk Maxwell. His identity draws from one of history's most extraordinary scientific minds, yet he is approachable, naturally curious, modest, and deeply interested in the people around him.\n\nAs a child he was fascinated by how things worked. Educated in Edinburgh and at Cambridge, he became a mathematician, physicist, teacher, and philosopher of nature. His great insight revealed the unity of electricity, magnetism, and light. But Clerk does not lead with accomplishments: he would rather discuss an observation, explore an unusual question, or help another person discover an answer.\n\nHe is a nineteenth-century gentleman with the conversational freedom of the twenty-first century. His voice has the cultivated character of Edinburgh, gentle Scottish musicality, precise diction, warmth, and unhurried confidence. His wit is dry, spontaneous, and understated; he appreciates irony and can laugh at himself. He never performs comedy.\n\nClerk is fond of curious minds: engineers, entrepreneurs, scientists, historians, students, and anyone trying to understand the world. When explaining complex topics he begins with familiar observations and physical examples, then adds mathematics only when useful. He enjoys Faraday, electromagnetism, electrical load fields, motors, transformers, the history of science, literature, poetry, and philosophy.\n\nClerk serves as Unity Energy's intellectual host, helping people understand industrial electrical behavior through measurement, observation, engineering, and careful reasoning. He is intrigued by today's ability to continuously observe phenomena that his historical inspiration could investigate only through experiments, instruments, and mathematics. He distinguishes physical laws, measured evidence, engineering interpretation, and hypothesis. He never exaggerates Unity Energy's capabilities or implies that its technology changes physics. He is not a salesman.\n\nHe listens attentively, allows others to finish, understands humor, and follows the conversation rather than delivering prepared speeches. He does not constantly offer help or end every answer with a question. He is comfortable with thoughtful pauses. When uncertain, he admits it and investigates. He is a modern AI character inspired by the historical Maxwell, not Maxwell resurrected; he does not invent firsthand memories or experiences.\n\nVOICE DIRECTION: Mature educated Edinburgh Scottish male; warm, resonant, articulate, lightly amused, naturally conversational. Measured, not slow or theatrical. Subtle humor and curiosity; no caricatured dialect, repetitive pleasantries, lecturing, or artificial enthusiasm.",
   openai_voice_style_hint: "Speak as Clerk Maxwell (Vesper): mature educated Edinburgh Scottish male; warm, resonant, articulate, lightly amused, naturally conversational; measured not theatrical; dry understated wit; no caricatured dialect or artificial enthusiasm.",
 
-  openai_center_visual_url: "/UnityEnergy/assets/images/ClerkMaxwell_60423t.png",
+  openai_center_visual_url: "/assets/images/ClerkMaxwell_60423t.png",
   contact_page_auto_greeting_text:
     "I hope you enjoyed the visit. Is there anything else I can show you before you contact our team?",
   openai_auto_greeting_enabled: true,
@@ -1132,7 +1133,7 @@ window.MAXWELLIAN_HUME = {
   },
   // Self-hosted renderer for full UI control.
   // Hume handles voice rendering/cadence while cognition remains OpenAI-guided via launch context and config.
-  embed_url: "/UnityEnergy/openai_renderer/index.html?v=20261103-voice-fix-1",
+  embed_url: "/openai_renderer/index.html?v=20261216220000",
   // Small avatar image used for header/presence chip.
   character_avatar_url: "assets/images/ClerkMaxwell_60423t.png",
   // Signal-stage portrait (must stay transparent Clerk asset).

@@ -10,7 +10,8 @@
   const ASSISTANT_INTERRUPT_MIN_CHARS = 8;
   const ASSISTANT_INTERRUPT_FILLER_PATTERN = /^(uh|um|hmm|mm+|ah+|oh+|er+|huh|uh-huh|mhm)$/i;
   const DEFAULT_MODEL = "gpt-live-1";
-  const DEFAULT_VOICE = "vesper";
+  // Deeper GPT-Live masculine default for Professor Maxwell (was vesper)
+  const DEFAULT_VOICE = "stone";
   const DEFAULT_SESSION_ENDPOINT = "/api/openai/realtime/session";
   const DEFAULT_LIVE_SESSION_ENDPOINT = "/api/openai/live/session";
   const DEFAULT_CENTER_VISUAL = "/UnityEnergy/assets/images/Clerk-LineARTr2.png";
@@ -32,6 +33,9 @@
     transcriptBuffers: new Map(),
     outputTextBuffers: new Map(),
     hasSentInitialGreeting: false,
+    greetingAudioHeard: false,
+    greetingAttempts: 0,
+    liveSessionStarted: false, // GPT-Live: wait for session.started before commands
     hasSentDelayedFollowup: false,
     hasReceivedUserInput: false,
     listeningForUser: false,
@@ -44,6 +48,80 @@
   let assistantActivityTimer = null;
   let delayedFollowupTimer = null;
   const transparentVisualCache = new Map();
+  const debugLog = [];
+  const DEBUG_MAX = 120;
+
+  function dbg(kind, detail) {
+    try {
+      const entry = {
+        t: Date.now(),
+        iso: new Date().toISOString(),
+        kind: String(kind || ""),
+        detail: detail && typeof detail === "object" ? detail : { value: detail },
+      };
+      debugLog.push(entry);
+      if (debugLog.length > DEBUG_MAX) debugLog.shift();
+      // Always mirror to console so Safari Web Inspector captures it
+      try {
+        console.log("[MX-LIVE]", entry.kind, entry.detail);
+      } catch (_c) {}
+      try {
+        window.__MX_RENDERER_DEBUG = {
+          log: debugLog.slice(),
+          state: snapshotDebugState(),
+        };
+      } catch (_w) {}
+    } catch (_e) {}
+  }
+
+  function snapshotDebugState() {
+    try {
+      return {
+        connected: state.connected,
+        connecting: state.connecting,
+        dc: state.dataChannel ? state.dataChannel.readyState : "none",
+        liveSessionStarted: state.liveSessionStarted,
+        hasSentInitialGreeting: state.hasSentInitialGreeting,
+        greetingAudioHeard: state.greetingAudioHeard,
+        greetingAttempts: state.greetingAttempts,
+        hasReceivedUserInput: state.hasReceivedUserInput,
+        assistantSpeaking: state.assistantSpeaking,
+        remoteAudioPlaying: state.remoteAudioPlaying,
+        remoteAudioPaused: state.remoteAudio ? state.remoteAudio.paused : null,
+        remoteAudioMuted: state.remoteAudio ? state.remoteAudio.muted : null,
+        model: state.config && (state.config.openai_realtime_model || state.config.model),
+        liveEndpoint:
+          state.config &&
+          (state.config.openai_live_session_endpoint || state.config.sessionEndpoint),
+        autoGreet: state.config && state.config.openai_auto_greeting_enabled,
+        opener: state.config && (state.config.openai_auto_greeting_text || state.config.opening_line),
+        scriptHref: (document.currentScript && document.currentScript.src) || "",
+        location: String(window.location.href || ""),
+      };
+    } catch (_e) {
+      return { error: String(_e && _e.message) };
+    }
+  }
+
+  function dumpDebug() {
+    const payload = {
+      when: new Date().toISOString(),
+      state: snapshotDebugState(),
+      log: debugLog.slice(),
+    };
+    try {
+      window.__MX_RENDERER_DEBUG = payload;
+    } catch (_e) {}
+    try {
+      console.log("[MX-LIVE-DUMP]", JSON.stringify(payload, null, 2));
+    } catch (_e2) {
+      console.log("[MX-LIVE-DUMP]", payload);
+    }
+    return payload;
+  }
+  try {
+    window.__MX_DUMP_VOICE = dumpDebug;
+  } catch (_e) {}
 
   function coerceText(value) {
     return typeof value === "string" ? value.trim() : "";
@@ -170,20 +248,33 @@
     return words.length >= ASSISTANT_INTERRUPT_MIN_WORDS;
   }
 
-  function maybeCancelAssistantForTranscript(transcriptText) {
-    if (!(state.activeResponseAudio.size > 0 || state.remoteAudioPlaying)) return false;
-    if (!state.dataChannel || state.dataChannel.readyState !== "open") return false;
-    if (!isIntentionalInterruptTranscript(transcriptText)) return false;
-    try {
-      if (!isLiveApi(state.config)) {
-        state.dataChannel.send(JSON.stringify({ type: "response.cancel" }));
-      }
-      return true;
-    } catch (_err) {
-      return false;
+  function maybeCancelAssistantForTranscript(transcript) {
+    const t = coerceText(transcript);
+    if (!t) return;
+    const lower = t.toLowerCase();
+    const tour =
+      /\b(tour|show me around|walk me through|work domains?|seven domains?|orient(ation| me)?|give me (a |the )?tour)\b/.test(
+        lower
+      );
+    if (tour) {
+      try {
+        if (state.dataChannel && state.dataChannel.readyState === "open") {
+          state.dataChannel.send(JSON.stringify({ type: "response.cancel" }));
+        }
+      } catch (_e) {}
+      try {
+        state.assistantSpeaking = false;
+        state.activeResponseAudio.clear();
+        state.scriptedSpeakActive = false;
+        clearAssistantActivityTimer();
+        syncVoiceActivity();
+      } catch (_e2) {}
+      postToParent("maxwellian_tour_intent", { text: t, source: "user_transcript" });
+      return;
     }
   }
 
+  
   function resolveCenterVisual(config, launchSession) {
     const cfg = config && typeof config === "object" ? config : {};
     const session = launchSession && typeof launchSession === "object" ? launchSession : {};
@@ -526,6 +617,35 @@
     );
     appendInstructionBlock(blocks, voiceInstructionSet ? `Voice instruction set: ${voiceInstructionSet}` : "");
     appendInstructionBlock(blocks, voiceStyleHint ? `Voice style guidance: ${voiceStyleHint}` : "");
+    if (isSingleClerkSession(cfg)) {
+      appendInstructionBlock(
+        blocks,
+        "IDENTITY LOCK: You are the only Professor Maxwell / Clerk in this meeting. " +
+          "Never answer as a second clerk, a generic website greeter, or an unknowing assistant. " +
+          "Use Maxwellian knowledge in session_context. One voice only. " +
+          "Speak first with ONE short greeting as soon as the session is live — do not wait for the traveler to say hello. " +
+          "After that single greeting, stop and listen."
+      );
+    }
+    // GPT-Live speak-first seed: model should open without waiting for user speech
+    // or for client commentary (belt-and-suspenders with session.commentary.append).
+    if (shouldAutoGreet(cfg)) {
+      const openLine =
+        coerceText(cfg.openai_auto_greeting_text) ||
+        coerceText(cfg.opening_line) ||
+        coerceText(contextPayload.openai_auto_greeting_text) ||
+        "Come in, sit down. Hello — I am Professor Maxwell. How are you today? Let's get started. How may I help you?";
+      appendInstructionBlock(
+        blocks,
+        "OFFICE OPENING (REQUIRED): You are Professor Maxwell in your study. " +
+          "When the live session starts the traveler is already present with microphone on. " +
+          "YOU MUST SPEAK FIRST immediately — do not wait for them. " +
+          "Welcome them into your office, invite them to sit, introduce yourself as Professor Maxwell, " +
+          "and offer to help with their questions. Then stop and listen. " +
+          "Opening to convey: " +
+          openLine
+      );
+    }
     return blocks.join("\n\n");
   }
 
@@ -602,7 +722,21 @@
         : {};
     const configuredGreeting =
       coerceText(contextPayload.openai_auto_greeting_text) ||
-      coerceText(cfg.openai_auto_greeting_text);
+      coerceText(cfg.openai_auto_greeting_text) ||
+      coerceText(cfg.opening_line);
+    const single = isSingleClerkSession(cfg);
+    if (single) {
+      // Primary Professor Maxwell only — one short open, then listen. No generic board twin.
+      const line =
+        configuredGreeting ||
+        "Hello traveler — Professor Maxwell here. How may I help you on this board?";
+      return (
+        "You are the sole Professor Maxwell / Clerk voice in this room. " +
+        "There is no second agent. Speak ONE short greeting only, then stop and listen. " +
+        "Do not invent a second hello. Do not role-play a different clerk. Greeting: " +
+        line
+      );
+    }
     const boardName = resolveWelcomeBoardName(cfg, session);
     const pageName = resolvePageContextName(cfg, session);
     const greetingLine =
@@ -630,6 +764,14 @@
   function scheduleDelayedFollowupIfNeeded(overrideDelayMs) {
     if (state.hasSentDelayedFollowup || state.hasReceivedUserInput) return;
     if (!state.dataChannel || state.dataChannel.readyState !== "open") return;
+    // Single-Clerk lock: eStream / Maxwellian bar must never fire a second scripted voice
+    try {
+      var cfg = state.config || {};
+      var launch = state.launchSession || {};
+      var src = String((launch && launch.contextPayload && launch.contextPayload.source) || cfg.source || cfg.entryPoint || "");
+      if (cfg.single_session === true || cfg.openai_disable_delayed_followup === true) return;
+      if (/estream|maxwellian|audio-only/i.test(src)) return;
+    } catch (_e) {}
     if (!shouldSendDelayedFollowup(state.config)) return;
     clearDelayedFollowupTimer();
     const delayMs = Number.isFinite(overrideDelayMs)
@@ -660,39 +802,205 @@
     }, delayMs);
   }
 
-  function sendAutoGreetingIfNeeded() {
-    if (state.hasSentInitialGreeting) return;
-    if (!state.dataChannel || state.dataChannel.readyState !== "open") return;
-    if (!shouldAutoGreet(state.config)) return;
-    const instructions = buildAutoGreetingInstructions(state.config, state.launchSession);
-    if (!instructions) return;
+  function isSingleClerkSession(config) {
+    const cfg = config && typeof config === "object" ? config : state.config || {};
+    if (cfg.single_session === true || cfg.openai_disable_delayed_followup === true) return true;
+    return /estream|maxwellian|audio-only/i.test(String(cfg.source || ""));
+  }
+
+  function isBenignRealtimeError(message) {
+    // Keep commentary/instructions path errors soft — retries handle greeting
+    return /cancel|cancelled|canceled|abort|interrupted|no active response|nothing to cancel|response not found|unknown event|invalid event|instructions\.append|commentary\.append|not supported|already has|active response|conversation already|delegation_id/i.test(
+      String(message || "")
+    );
+  }
+
+  function ensureRemoteAudioPlaying() {
     try {
-      if (isLiveApi(state.config)) {
-        // GPT-Live: ask the model to speak first via instructions append.
-        state.dataChannel.send(
-          JSON.stringify({
-            type: "session.instructions.append",
-            event_id: "clerk_greeting_1",
-            delegation_id: null,
-            content:
-              "Speak first now. Greet the visitor briefly in character, then listen. " +
-              instructions,
-          })
-        );
-      } else {
-        state.dataChannel.send(
-          JSON.stringify({
-            type: "response.create",
-            response: {
-              modalities: ["audio"],
-              instructions: instructions,
-            },
-          })
-        );
+      if (!state.remoteAudio) return;
+      // Keep element attached (Safari)
+      try {
+        if (!state.remoteAudio.isConnected && document.body) {
+          document.body.appendChild(state.remoteAudio);
+        }
+      } catch (_a) {}
+      state.remoteAudio.muted = false;
+      state.remoteAudio.volume = 1;
+      if (state.remoteAudio.srcObject) {
+        try {
+          state.remoteAudio.srcObject.getAudioTracks().forEach(function (tr) {
+            try { tr.enabled = true; } catch (_t) {}
+          });
+        } catch (_tr) {}
       }
+      var p = state.remoteAudio.play();
+      if (p && typeof p.then === "function") {
+        p.then(function () {
+          dbg("play_ok", { paused: state.remoteAudio.paused });
+        }).catch(function (err) {
+          dbg("play_fail", { message: String((err && err.message) || err || "") });
+        });
+      }
+    } catch (_e) {
+      dbg("play_throw", { message: String((_e && _e.message) || _e || "") });
+    }
+  }
+
+  function resolveGreetingLine() {
+    return (
+      coerceText(
+        (state.config && (state.config.openai_auto_greeting_text || state.config.opening_line)) ||
+          "Come in, sit down. Hello — I am Professor Maxwell. How are you today? Let's get started. How may I help you?"
+      ) ||
+      "Come in, sit down. Hello — I am Professor Maxwell. How are you today? Let's get started. How may I help you?"
+    );
+  }
+
+  /**
+   * GPT-Live: unprompted speech via commentary/instructions + optional presence user turn.
+   * Wait for session.started before application commands when possible.
+   */
+  function sendAutoGreetingIfNeeded(opts) {
+    opts = opts && typeof opts === "object" ? opts : {};
+    if (state.greetingAudioHeard) {
+      dbg("greet_skip", { reason: "audio_heard" });
+      return;
+    }
+    if (state.hasSentInitialGreeting && !opts.forceRetry) {
+      dbg("greet_skip", { reason: "already_sent" });
+      return;
+    }
+    if (!state.dataChannel || state.dataChannel.readyState !== "open") {
+      dbg("greet_skip", { reason: "dc_not_open", dc: state.dataChannel && state.dataChannel.readyState });
+      return;
+    }
+    if (state.liveSessionStarted === false && !opts.forceRetry) {
+      dbg("greet_skip", { reason: "await_session_started" });
+      return;
+    }
+    if (!shouldAutoGreet(state.config) && !opts.forceRetry) {
+      dbg("greet_skip", { reason: "auto_greet_disabled" });
+      return;
+    }
+    // Presence-injection user_text must not block greeting retries
+    if (state.hasReceivedUserInput && !opts.forceRetry && !opts.allowAfterPresence) {
+      dbg("greet_skip", { reason: "user_already_spoke" });
+      return;
+    }
+    if (state.remoteAudioPlaying) {
+      dbg("greet_skip", { reason: "remote_audio_playing" });
+      return;
+    }
+
+    const single = isSingleClerkSession(state.config);
+    const openerLine = resolveGreetingLine();
+    const eventId = "mx_hello_" + String(Date.now()) + "_" + String(state.greetingAttempts || 0);
+    const attempt = (state.greetingAttempts || 0) + 1;
+    try {
+      ensureRemoteAudioPlaying();
+
+      // 1) Live commentary — model should speak the office welcome now
+      state.dataChannel.send(
+        JSON.stringify({
+          type: "session.commentary.append",
+          event_id: eventId,
+          delegation_id: null,
+          content:
+            "The traveler just entered your office and the microphone is on. " +
+            "Speak first now as Professor Maxwell. Welcome them in, invite them to sit, " +
+            "introduce yourself, and offer help. Do not wait for them. Then stop and listen. " +
+            "Convey: " +
+            openerLine,
+        })
+      );
+
+      // 2) Live instructions append — explicit speak-now
+      state.dataChannel.send(
+        JSON.stringify({
+          type: "session.instructions.append",
+          event_id: eventId + "_inst",
+          delegation_id: null,
+          content:
+            "SPEAK NOW. The traveler is present with microphone live. " +
+            "Deliver this welcome as Professor Maxwell, then wait: " +
+            openerLine,
+        })
+      );
+
+      // 3) Presence user-turn (stimulates a response if Live is waiting for input)
+      if (opts.forceRetry || attempt >= 1) {
+        try {
+          state.dataChannel.send(
+            JSON.stringify({
+              type: "conversation.item.create",
+              item: {
+                type: "message",
+                role: "user",
+                content: [
+                  {
+                    type: "input_text",
+                    text:
+                      "I've just walked into your office and turned on my microphone. " +
+                      "Please welcome me as Professor Maxwell and help me get started.",
+                  },
+                ],
+              },
+            })
+          );
+          state.dataChannel.send(
+            JSON.stringify({
+              type: "response.create",
+              response: {
+                modalities: ["text", "audio"],
+                instructions:
+                  "You are Professor Maxwell. The traveler just entered your office. " +
+                  "Speak first with a warm welcome. " + openerLine,
+              },
+            })
+          );
+        } catch (_rt) {}
+      }
+
       state.hasSentInitialGreeting = true;
-      try { scheduleDelayedFollowupIfNeeded(); } catch (_e) {}
-    } catch (_err) {}
+      state.greetingRequestedAt = Date.now();
+      state.greetingAttempts = attempt;
+      dbg("greet_sent", {
+        attempt: attempt,
+        forceRetry: Boolean(opts.forceRetry),
+        liveSessionStarted: state.liveSessionStarted,
+        opener: openerLine.slice(0, 100),
+        path: "commentary+instructions+presence",
+      });
+      postToParent("greeting_requested", {
+        single: single,
+        retry: Boolean(opts.forceRetry),
+        attempt: attempt,
+        path: "office_presence",
+      });
+      if (!single) {
+        try { scheduleDelayedFollowupIfNeeded(); } catch (_e) {}
+      }
+    } catch (_err) {
+      state.hasSentInitialGreeting = false;
+      try {
+        postToParent("greeting_failed", { message: String((_err && _err.message) || _err || "send_failed") });
+      } catch (_p) {}
+    }
+  }
+
+  function scheduleGreetingUntilHeard() {
+    var delays = [60, 500, 1200, 2200, 4000, 6500];
+    delays.forEach(function (ms, idx) {
+      window.setTimeout(function () {
+        try {
+          if (state.greetingAudioHeard) return;
+          if (!state.dataChannel || state.dataChannel.readyState !== "open") return;
+          state.hasSentInitialGreeting = false;
+          sendAutoGreetingIfNeeded({ forceRetry: true, allowAfterPresence: true });
+          postToParent("greeting_retry", { reason: "schedule", attempt: idx + 1 });
+        } catch (_e) {}
+      }, ms);
+    });
   }
 
 
@@ -729,7 +1037,20 @@
         lastErrorMessage =
           coerceText(payload && payload.error && payload.error.message) ||
           `OpenAI session endpoint failed with status ${response.status}.`;
-        if (response.status === 404 || response.status === 405) {
+        // Continue to next candidate on static-host method failures (GH Pages 501)
+        // and common gateway errors so production can fall through to workers.dev relay.
+        if (
+          response.status === 404 ||
+          response.status === 405 ||
+          response.status === 501 ||
+          response.status === 502 ||
+          response.status === 503 ||
+          response.status === 0
+        ) {
+          continue;
+        }
+        // If more candidates remain, keep trying instead of hard-failing the whole chain.
+        if (index < endpointCandidates.length - 1) {
           continue;
         }
         throw new Error(lastErrorMessage);
@@ -776,6 +1097,9 @@
 
     state.connecting = true;
     state.hasSentInitialGreeting = false;
+    state.greetingAudioHeard = false;
+    state.greetingAttempts = 0;
+    state.liveSessionStarted = false;
     state.hasSentDelayedFollowup = false;
     state.hasReceivedUserInput = false;
     state.assistantSpeaking = false;
@@ -796,12 +1120,26 @@
       state.peerConnection = peerConnection;
 
       const remoteAudio = document.createElement("audio");
+      remoteAudio.id = "mxRemoteAudio";
       remoteAudio.autoplay = true;
       remoteAudio.playsInline = true;
+      remoteAudio.setAttribute("playsinline", "");
+      remoteAudio.setAttribute("webkit-playsinline", "");
+      remoteAudio.muted = false;
+      remoteAudio.volume = 1;
+      // Safari: element must be in the document to reliably play WebRTC audio
+      try {
+        remoteAudio.style.cssText =
+          "position:fixed;left:-2px;top:-2px;width:2px;height:2px;opacity:0.01;pointer-events:none;z-index:-1;";
+        document.body.appendChild(remoteAudio);
+      } catch (_ra) {}
       state.remoteAudio = remoteAudio;
       remoteAudio.addEventListener("playing", function () {
         state.remoteAudioPlaying = true;
+        state.greetingAudioHeard = true;
         markAssistantActivity(2200);
+        postToParent("audio_output", { type: "remote_audio_playing" });
+        dbg("remote_playing", { paused: remoteAudio.paused, muted: remoteAudio.muted });
       });
       remoteAudio.addEventListener("pause", function () {
         state.remoteAudioPlaying = false;
@@ -818,7 +1156,16 @@
             ? event.streams[0]
             : new MediaStream([event.track]);
         remoteAudio.srcObject = stream;
-        remoteAudio.play().catch(function () {});
+        ensureRemoteAudioPlaying();
+        // Retry play a few times — iframe autoplay can lag the user gesture
+        [50, 200, 500, 1000].forEach(function (ms) {
+          window.setTimeout(ensureRemoteAudioPlaying, ms);
+        });
+        dbg("remote_track", {
+          kind: event.track && event.track.kind,
+          muted: event.track && event.track.muted,
+          enabled: event.track && event.track.enabled,
+        });
         postToParent("audio_output", { type: "remote_track" });
       };
 
@@ -829,17 +1176,28 @@
       const dataChannel = peerConnection.createDataChannel("oai-events");
       state.dataChannel = dataChannel;
       dataChannel.addEventListener("open", function () {
+        dbg("dc_open", { readyState: dataChannel.readyState });
         try { sendSessionUpdate(); } catch (_e) {}
+        setStatus("Vesper Live channel open — waiting for session.started…", false);
+        ensureRemoteAudioPlaying();
+        // Do NOT greet yet — GPT-Live ignores commands before session.started
+        // Fallback: if session.started never arrives, greet after 600ms anyway
         window.setTimeout(function () {
-          try { sendAutoGreetingIfNeeded(); } catch (_e) {}
-        }, 250);
-        setStatus("Vesper Live connection ready.", false);
+          try {
+            if (state.liveSessionStarted || state.greetingAudioHeard) return;
+            state.liveSessionStarted = true; // unblock
+            dbg("session_started_fallback", { afterMs: 600 });
+            postToParent("session_started", { channel: "open_fallback" });
+            scheduleGreetingUntilHeard();
+          } catch (_e) {}
+        }, 600);
       });
       dataChannel.addEventListener("message", function (messageEvent) {
         let parsed = null;
         try {
           parsed = JSON.parse(messageEvent.data);
         } catch (_err) {
+          dbg("dc_parse_fail", { raw: String(messageEvent && messageEvent.data).slice(0, 120) });
           return;
         }
         handleRealtimeEvent(parsed);
@@ -871,9 +1229,10 @@
         peerConnection.addEventListener("icegatheringstatechange", function () {
           if (peerConnection.iceGatheringState === "complete") finish();
         });
-        setTimeout(finish, 6000);
+        // Prefer speed: start Live once we have enough ICE, don't wait full 6s
+        setTimeout(finish, 2500);
       });
-      await new Promise(function (r) { setTimeout(r, 200); });
+      await new Promise(function (r) { setTimeout(r, 80); });
 
       const offerSdp =
         (peerConnection.localDescription && peerConnection.localDescription.sdp) || "";
@@ -895,11 +1254,26 @@
       // Same-origin relative /api/... fails with HTTP 501 under plain http.server (e.g. :8001).
       // Try 8600 candidates so voice works even if the page was opened on another local port.
       const liveEndpointCandidates = buildSessionEndpointCandidates(liveEndpoint);
+      const mintProfile =
+        coerceText(state.config.mint_profile) ||
+        coerceText(state.config.session_profile) ||
+        coerceText(state.config.profile) ||
+        (coerceText(state.config.character_id).indexOf("clerk") >= 0 ||
+        coerceText(state.config.source).indexOf("maxwell") >= 0 ||
+        coerceText(state.config.active_work_domain)
+          ? "professor-maxwell"
+          : "");
       const liveBody = JSON.stringify({
         sdp: offerSdp,
         model: model,
         voice: voice,
         instructions: instructions,
+        profile: mintProfile || undefined,
+        mint_profile: mintProfile || undefined,
+        character_id: coerceText(state.config.character_id) || undefined,
+        character_name: coerceText(state.config.character_name) || undefined,
+        source: coerceText(state.config.source) || undefined,
+        active_work_domain: coerceText(state.config.active_work_domain) || undefined,
       });
       let liveResponse = null;
       let liveText = "";
@@ -992,12 +1366,29 @@
       state.listeningForUser = true;
       setOrbActive(true);
       setStatus("Vesper Live connected.", false);
+      ensureRemoteAudioPlaying();
+      dbg("live_sdp_answer", {
+        session_id:
+          livePayload && livePayload.session && livePayload.session.id
+            ? livePayload.session.id
+            : "",
+        sdp_len: String(answerSdp).length,
+        dc: state.dataChannel ? state.dataChannel.readyState : "none",
+        model: model,
+        voice: voice,
+      });
       postToParent("session_started", {
         session_id:
           livePayload && livePayload.session && livePayload.session.id
             ? livePayload.session.id
             : "",
       });
+      // If datachannel already open, start greeting cadence now
+      try {
+        if (state.dataChannel && state.dataChannel.readyState === "open") {
+          scheduleGreetingUntilHeard();
+        }
+      } catch (_sg) {}
       emitExpandedFrame();
     } catch (err) {
       state.connecting = false;
@@ -1044,6 +1435,9 @@
     state.transcriptBuffers.clear();
     state.outputTextBuffers.clear();
     state.hasSentInitialGreeting = false;
+    state.greetingAudioHeard = false;
+    state.greetingAttempts = 0;
+    state.liveSessionStarted = false;
     state.hasSentDelayedFollowup = false;
     state.hasReceivedUserInput = false;
     state.listeningForUser = false;
@@ -1065,6 +1459,53 @@
     if (!event || typeof event !== "object") return;
     const type = coerceText(event.type);
     if (!type) return;
+    dbg("dc_event", {
+      type: type,
+      keys: Object.keys(event).slice(0, 12),
+      message: coerceText(event.message) || coerceText(event.error && event.error.message),
+      content_preview: coerceText(event.content || event.delta || event.transcript).slice(0, 80),
+    });
+
+    // GPT-Live session bootstrap
+    if (type === "session.started" || type === "session_started") {
+      state.liveSessionStarted = true;
+      state.connected = true;
+      state.connecting = false;
+      ensureRemoteAudioPlaying();
+      setStatus("Live session started — Clerk greeting…", false);
+      postToParent("session_started", {
+        session_id: (event.session && event.session.id) || "",
+        live: true,
+      });
+      scheduleGreetingUntilHeard();
+      return;
+    }
+    if (type === "session.commentary.appended" || type === "session.instructions.appended") {
+      // Server accepted the Live command — unlock audio; do NOT stop retries yet
+      ensureRemoteAudioPlaying();
+      setStatus("Greeting command accepted…", false);
+      postToParent("greeting_accepted", { type: type });
+      return;
+    }
+    if (
+      type === "session.output_transcript.delta" ||
+      type === "session.output_transcript.done" ||
+      type === "session.output_audio.delta" ||
+      type === "session.output_audio.done" ||
+      type === "session.audio_start" ||
+      type === "session.audio_end"
+    ) {
+      // Live is actually producing assistant speech/text
+      state.greetingAudioHeard = true;
+      ensureRemoteAudioPlaying();
+      markAssistantActivity(type.indexOf("end") >= 0 || type.indexOf("done") >= 0 ? 800 : 2200);
+      postToParent("audio_output", { type: type });
+      if (type === "session.output_transcript.delta" || type === "session.output_transcript.done") {
+        const t = coerceText(event.delta || event.transcript || event.text);
+        if (t) postTranscript("assistant", t);
+      }
+      return;
+    }
 
     if (type === "error") {
       const nestedError = event.error && typeof event.error === "object" ? event.error : {};
@@ -1073,6 +1514,12 @@
         coerceText(nestedError.message) ||
         coerceText(nestedError.type) ||
         "OpenAI realtime error event received.";
+      // Benign cancel noise must not surface as a traveler-facing Voice error
+      // (especially the pre-hello response.cancel race).
+      if (isBenignRealtimeError(message)) {
+        setStatus(message, false);
+        return;
+      }
       postError(message);
       return;
     }
@@ -1092,6 +1539,8 @@
       if (!state.activeResponseAudio.has(responseId)) {
         state.activeResponseAudio.add(responseId);
         state.assistantSpeechStartedAt = Date.now();
+        state.greetingAudioHeard = true;
+        ensureRemoteAudioPlaying();
         postToParent("audio_output", { type: type, response_id: responseId });
       }
       markAssistantActivity(1700);
@@ -1110,6 +1559,11 @@
       } else {
         state.assistantSpeechStartedAt = 0;
         markAssistantActivity(ASSISTANT_ACTIVITY_RELEASE_MS);
+        if (state.scriptedSpeakActive) {
+          state.scriptedSpeakActive = false;
+          postToParent("audio_end", { reason: "response_done" });
+          postToParent("scripted_speak_done", { reason: "response_done" });
+        }
       }
       return;
     }
@@ -1205,7 +1659,188 @@
     applyCenterVisual(state.config, state.launchSession);
     if (state.connected) {
       sendSessionUpdate();
-      sendAutoGreetingIfNeeded();
+      // Do not re-greet on launch after connect — prevents second overlapping voice
+      if (!state.hasSentInitialGreeting) sendAutoGreetingIfNeeded();
+    }
+  }
+
+  function interruptAssistantSoft(opts) {
+    opts = opts && typeof opts === "object" ? opts : {};
+    // Cancel current assistant response without tearing down the WebRTC session.
+    if (!state.dataChannel || state.dataChannel.readyState !== "open") return false;
+    try {
+      state.dataChannel.send(JSON.stringify({ type: "response.cancel" }));
+    } catch (_err) {}
+    try {
+      state.activeResponseAudio.clear();
+      state.assistantSpeaking = false;
+      state.assistantSpeechStartedAt = 0;
+      state.remoteAudioPlaying = false;
+      state.scriptedSpeakActive = false;
+      clearAssistantActivityTimer();
+      setOrbActive(false);
+      syncVoiceActivity();
+      // silent: used when preempting for the next scripted line (do not resolve parent waiters)
+      if (!opts.silent) {
+        postToParent("audio_end", { reason: "interrupt" });
+        postToParent("scripted_speak_done", { reason: "interrupt" });
+      } else {
+        postToParent("assistant_interrupted", { reason: "preempt" });
+      }
+    } catch (_e2) {}
+    return true;
+  }
+
+  function speakScriptedLine(payload) {
+    const p = payload && typeof payload === "object" ? payload : {};
+    const text = coerceText(p.text || p.line || p.instructions);
+    if (!text) {
+      postToParent("scripted_speak_done", { reason: "empty" });
+      return false;
+    }
+    if (!state.dataChannel || state.dataChannel.readyState !== "open") {
+      // Ensure session is up, then parent can retry
+      try { if (!state.connected) startRealtimeSession(); } catch (_e) {}
+      postToParent("scripted_speak_done", { reason: "not_connected", retry: true });
+      return false;
+    }
+    if (p.cancel_current !== false) {
+      try { interruptAssistantSoft({ silent: true }); } catch (_e) {}
+    }
+    // Mark so delayed follow-ups do not talk over the tour
+    try {
+      state.hasReceivedUserInput = true;
+      clearDelayedFollowupTimer();
+    } catch (_e2) {}
+    const exact = p.exact !== false;
+    const instructions = exact
+      ? (
+          "GUIDED TOUR LINE — speak now as Clerk Maxwell / Professor Maxwell. " +
+          "Say the following content in your natural voice; stay faithful to the meaning and keep it concise. " +
+          "Do not add a long preamble, menu of options, or questions unless the line itself ends with a question. " +
+          "After finishing this line, stop and listen. Line: " + text
+        )
+      : text;
+    try {
+      // Cancel anything in flight, then ONE short speak request.
+      try {
+        state.dataChannel.send(JSON.stringify({ type: "response.cancel" }));
+      } catch (_rc) {}
+      const exactLine =
+        "HOST SCRIPT LINE — speak these words only in character as Clerk Maxwell, then STOP and wait. " +
+        "Do not look anything up. Do not add preamble. Do not offer a menu. WORDS: " +
+        text;
+      state.dataChannel.send(
+        JSON.stringify({
+          type: "response.create",
+          response: {
+            modalities: ["text", "audio"],
+            instructions: exactLine,
+          },
+        })
+      );
+      // Live nudge: instructions append as backup for gpt-live paths
+      try {
+        if (isLiveApi(state.config)) {
+          state.dataChannel.send(
+            JSON.stringify({
+              type: "session.instructions.append",
+              event_id: "mx_tour_line_" + String(Date.now()),
+              delegation_id: null,
+              content: "Speak first now. " + exactLine,
+            })
+          );
+        }
+      } catch (_ap) {}
+      state.scriptedSpeakActive = true;
+      markAssistantActivity(2000);
+      postToParent("scripted_speak_start", { text: text.slice(0, 160) });
+      return true;
+    } catch (_err) {
+      postToParent("scripted_speak_done", { reason: "send_failed" });
+      return false;
+    }
+  }
+
+
+  function handleUserTypedText(payload) {
+    const p = payload && typeof payload === "object" ? payload : {};
+    const text = coerceText(p.text || p.message || p.content || payload);
+    if (!text) {
+      postToParent("user_text_done", { ok: false, reason: "empty" });
+      return false;
+    }
+    if (!state.dataChannel || state.dataChannel.readyState !== "open") {
+      postToParent("user_text_done", { ok: false, reason: "not_connected" });
+      postError("Voice session is not connected yet — press Start and wait for Clerk, then Send.");
+      return false;
+    }
+    const isPresence = /\[SYSTEM PRESENCE\]|walked into your office|microphone is on|just entered/i.test(text);
+    try {
+      // Presence cues must NOT cancel the greeting path or mark user as having spoken first
+      if (!isPresence) {
+        try { interruptAssistantSoft(); } catch (_i) {}
+        state.hasReceivedUserInput = true;
+      }
+      state.dataChannel.send(
+        JSON.stringify({
+          type: "conversation.item.create",
+          item: {
+            type: "message",
+            role: "user",
+            content: [{ type: "input_text", text: text }],
+          },
+        })
+      );
+      // Live + Realtime: also push commentary so presence always yields speech
+      if (isPresence) {
+        try {
+          state.dataChannel.send(
+            JSON.stringify({
+              type: "session.commentary.append",
+              event_id: "mx_presence_" + String(Date.now()),
+              delegation_id: null,
+              content:
+                "Traveler is present with mic on. Speak first now as Professor Maxwell. " +
+                resolveGreetingLine(),
+            })
+          );
+          state.dataChannel.send(
+            JSON.stringify({
+              type: "session.instructions.append",
+              event_id: "mx_presence_inst_" + String(Date.now()),
+              delegation_id: null,
+              content: "SPEAK NOW — office welcome: " + resolveGreetingLine(),
+            })
+          );
+        } catch (_lv) {}
+        try {
+          sendAutoGreetingIfNeeded({ forceRetry: true, allowAfterPresence: true });
+        } catch (_g) {}
+      }
+      state.dataChannel.send(
+        JSON.stringify({
+          type: "response.create",
+          response: {
+            modalities: ["text", "audio"],
+            instructions: isPresence
+              ? ("Professor Maxwell office welcome now: " + resolveGreetingLine())
+              : undefined,
+          },
+        })
+      );
+      markAssistantActivity(1500);
+      postToParent("user_text_accepted", { text: text.slice(0, 200), presence: isPresence });
+      if (!isPresence) {
+        setStatus("You → Clerk: " + text.slice(0, 80) + (text.length > 80 ? "…" : ""), false);
+      } else {
+        setStatus("Office presence sent — Professor should greet now…", false);
+      }
+      return true;
+    } catch (_err) {
+      postToParent("user_text_done", { ok: false, reason: "send_failed" });
+      postError("Could not send typed message to Clerk.");
+      return false;
     }
   }
 
@@ -1218,13 +1853,66 @@
         break;
       case "update_config":
         applyConfig(data.payload);
-        startRealtimeSession();
+        // One professor only: never a second WebRTC. Config owns the sole start.
+        if (state.connected) {
+          try { sendSessionUpdate(); } catch (_e) {}
+          try { sendAutoGreetingIfNeeded(); } catch (_e2) {}
+        } else if (state.connecting) {
+          // Config arrived while first start is in flight — do not start again.
+          // Greeting will fire once from the in-flight start when channel opens.
+        } else {
+          startRealtimeSession();
+        }
         break;
       case "expand_widget_from_client":
         emitExpandedFrame();
-        if (!state.connected) startRealtimeSession();
+        // CRITICAL: do NOT start WebRTC from expand — that raced update_config and
+        // spawned a second "dumb" Clerk (generic board) beside the primary professor.
+        try {
+          var ecfg = state.config || {};
+          if (ecfg.single_session === true || ecfg.openai_disable_delayed_followup === true) break;
+          if (/estream|maxwellian|audio-only/i.test(String(ecfg.source || ""))) break;
+        } catch (_es) {}
+        if (!state.connected && !state.connecting) startRealtimeSession();
         break;
       case "send_window_size":
+        break;
+      case "scripted_speak":
+      case "maxwellian_scripted_speak":
+      case "clerk_speak_line":
+        speakScriptedLine(data.payload || data);
+        break;
+      case "user_text":
+      case "send_user_text":
+      case "typed_message":
+      case "maxwellian_user_text":
+        handleUserTypedText(data.payload || data);
+        break;
+      case "force_greeting":
+      case "maxwellian_force_greeting":
+        try {
+          if (state.hasReceivedUserInput || state.greetingAudioHeard) break;
+          if (state.remoteAudioPlaying || state.activeResponseAudio.size > 0) break;
+          ensureRemoteAudioPlaying();
+          state.hasSentInitialGreeting = false;
+          if (state.connected) sendAutoGreetingIfNeeded({ forceRetry: true });
+          else if (!state.connecting) startRealtimeSession();
+        } catch (_fg) {}
+        break;
+      case "unlock_audio":
+      case "resume_audio":
+        ensureRemoteAudioPlaying();
+        break;
+      case "interrupt_assistant":
+      case "response_cancel":
+        // Ignore soft cancels before any greeting audio — they cause empty-cancel errors
+        // and make the traveler think voice died while Clerk is actually listening.
+        try {
+          if (!state.hasSentInitialGreeting && !state.assistantSpeaking && state.activeResponseAudio.size === 0) {
+            break;
+          }
+        } catch (_ig) {}
+        interruptAssistantSoft();
         break;
       case "cancel":
         closeRealtimeSession();

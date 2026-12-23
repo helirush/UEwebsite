@@ -167,7 +167,24 @@
       .status.visible {
         display: block;
       }
-    </style>
+    
+    body.contact-mode #stage::before {
+      /* contact cream halo behind Clerk silhouette */
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 42%;
+      width: min(72vw, 280px);
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      z-index: 0;
+      pointer-events: none;
+      background: radial-gradient(circle, rgba(255,250,236,0.55) 0%, rgba(255,242,214,0.22) 45%, transparent 72%);
+    }
+    body.contact-mode #visual { position: relative; z-index: 1; }
+
+  </style>
   </head>
   <body>
     <div id="root">
@@ -184,6 +201,6 @@
       </div>
     </div>
     <div id="status" class="status">Waiting for session config…</div>
-    <script src="./renderer.js?v=20261020-ue-clerk-worker-1"></script>
+    <script src="./renderer.js?v=20261130230000"></script>
   </body>
 </html>

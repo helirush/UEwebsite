@@ -33,8 +33,8 @@
   <meta property="og:title" content="USSI Communication" />
   <meta property="og:description" content="USSI Communication" />
   <meta property="og:url" content="https://unityenergy.com/UnityEnergy/customer-portal/foster-farms/executive/share/private-ussi-communication.html" />
-  <meta property="og:image" content="https://unityenergy.com/UnityEnergy/assets/images/ue-master-monogram.png?v=20261105-private-msg-title-1" />
-  <meta property="og:image:secure_url" content="https://unityenergy.com/UnityEnergy/assets/images/ue-master-monogram.png?v=20261105-private-msg-title-1" />
+  <meta property="og:image" content="https://unityenergy.com/UnityEnergy/assets/images/ue-link-preview-icon-180.png?v=20261105-compact-pill-1" />
+  <meta property="og:image:secure_url" content="https://unityenergy.com/UnityEnergy/assets/images/ue-link-preview-icon-180.png?v=20261105-compact-pill-1" />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="180" />
   <meta property="og:image:height" content="180" />
@@ -43,10 +43,10 @@
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="USSI Communication" />
   <meta name="twitter:description" content="USSI Communication" />
-  <meta name="twitter:image" content="https://unityenergy.com/UnityEnergy/assets/images/ue-master-monogram.png?v=20261105-private-msg-title-1" />
+  <meta name="twitter:image" content="https://unityenergy.com/UnityEnergy/assets/images/ue-link-preview-icon-180.png?v=20261105-compact-pill-1" />
   <meta name="twitter:image:alt" content="USSI Communication" />
-  <link rel="apple-touch-icon" href="https://unityenergy.com/UnityEnergy/assets/images/ue-master-monogram.png?v=20261105-private-msg-title-1" />
-  <link rel="icon" type="image/png" href="https://unityenergy.com/UnityEnergy/assets/images/ue-master-monogram.png?v=20261105-private-msg-title-1" />
+  <link rel="apple-touch-icon" href="https://unityenergy.com/UnityEnergy/assets/images/ue-link-preview-icon-180.png?v=20261105-compact-pill-1" />
+  <link rel="icon" type="image/png" href="https://unityenergy.com/UnityEnergy/assets/images/ue-link-preview-icon-180.png?v=20261105-compact-pill-1" />
   <script>
     (function () {
       const SHARE_KIND = "private";
@@ -137,5 +137,25 @@
 </head>
 <body>
   Redirecting to the private executive link…
+
+<script>
+/* UE portal return-path fixer (UE-as-root + nested /UnityEnergy/) */
+(function(){
+  if (window.__UE_PORTAL_RETURN_LOADED__) return;
+  window.__UE_PORTAL_RETURN_LOADED__ = true;
+  var s = document.createElement('script');
+  s.async = false;
+  var p = location.pathname || '';
+  if (/\/UnityEnergy\//i.test(p)) s.src = '/UnityEnergy/ue_portal_return.js?v=20261217-return-1';
+  else s.src = '/ue_portal_return.js?v=20261217-return-1';
+  s.onerror = function () {
+    var s2 = document.createElement('script');
+    s2.src = (/\/UnityEnergy\//i.test(p) ? '/ue_portal_return.js' : '/UnityEnergy/ue_portal_return.js') + '?v=20261217-return-1';
+    document.head.appendChild(s2);
+  };
+  document.head.appendChild(s);
+})();
+</script>
+
 </body>
 </html>

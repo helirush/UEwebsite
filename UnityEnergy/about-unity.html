@@ -6,7 +6,7 @@
     <!-- ABOUT_UNITY_NO_CLERK_MOUNT (2026-10-17)
          Do not load Clerk widget/config on About page entry.
          Heavy widget + roaming auto-resume + narration autoplay was locking the tab.
-         Meet with Clerk → speak-with-clerk.html (CP gold one-page). -->
+         Meet with Clerk → speak-with-clerk.html gold one-page (wired 20261105-about-meet-clerk-1). -->
     <script>
     (function () {
       window.__UE_ABOUT_NO_FLOATING_CLERK__ = true;
@@ -512,6 +512,14 @@
             font-style: italic;
         }
 
+        a.action-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            box-sizing: border-box;
+            cursor: pointer;
+        }
         .action-button {
             text-decoration: none;
             font-weight: 700;
@@ -1441,7 +1449,7 @@
     <meta property="og:title" content="About Unity Energy | Industrial Energy Field Intelligence">
     <meta property="og:description" content="Learn how Unity Energy helps industry see and improve electrical energy fields, capacity, and performance with measurement-backed clarity.">
     <meta property="og:url" content="https://unityenergy.com/UnityEnergy/about-unity.html">
-    <meta property="og:image" content="https://unityenergy.com/UnityEnergy/assets/images/unity-icon-circle-512.png">
+    <meta property="og:image" content="https://unityenergy.com/UnityEnergy/assets/images/ue-og-share-1200.png?v=20261104-monogram-dg-1">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="About Unity Energy | Industrial Energy Field Intelligence">
     <meta name="twitter:description" content="Learn how Unity Energy helps industry see and improve electrical energy fields, capacity, and performance with measurement-backed clarity.">
@@ -1456,7 +1464,7 @@
             <a href="products-services.html" class="nav-tab-portal">Products and Services</a>
             <a href="electrical-energy-story.html" class="nav-tab-portal">Energy Field Story</a>
             <a href="customer-portals.html" class="nav-tab-portal">Private Access</a>
-            <a href="maxwellian.html" class="nav-tab-maxwellian">Maxwellian Library</a>
+            <a href="maxwellian.html" class="nav-tab-maxwellian">Maxwellian News</a>
             <a href="contact-us.html" class="nav-tab-portal">Contact Us</a>
         </div>
     </div>
@@ -1507,7 +1515,7 @@
                         <span class="unity-follow-chip" role="button" tabindex="0" aria-label="Open Follow Along" onclick="openUnityFollowAlong(event)" onkeydown="handleFollowAlongUnityKey(event)">Follow Along</span>
                     </span>
                 </button>
-                <button type="button" class="action-button secondary clerk-side" onclick="openClerkFromAbout()">Meet with Clerk</button>
+                <a id="aboutMeetClerkBtn" class="action-button secondary clerk-side" href="./speak-with-clerk.html?v=20261105-about-meet-clerk-1&from=about-unity" role="button" data-ue-meet-clerk="1" aria-label="Meet with Clerk Maxwell">Meet with Clerk</a>
             </div>
             <p class="hero-audio-note" id="aboutUnityNarrationNote">Click Meet Unity / Start when you want narration. It does not auto-start on page load.</p>
             <audio id="aboutUnityNarrationAudio" preload="none">
@@ -2015,13 +2023,42 @@
             }
             window.location.href = 'unity-story.html#unity-introduction-start';
         }
-        function openClerkFromAbout() {
-            if (typeof window.isUnityFeatureEnabled === 'function' && !window.isUnityFeatureEnabled('clerk_voice')) {
-                return;
+        function openClerkFromAbout(ev) {
+            try {
+                if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+                if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
+            } catch (_e) {}
+            // Gold one-page Clerk (Contact Us pattern) — never mount modal widget on About.
+            // Do not silently no-op on feature flags; this is an explicit user CTA.
+            var target = './speak-with-clerk.html?v=20261105-about-meet-clerk-1&from=about-unity';
+            try {
+                target = new URL(target, window.location.href).toString();
+            } catch (_err) {}
+            try {
+                window.location.assign(target);
+            } catch (_err2) {
+                window.location.href = target;
             }
-            // Gold one-page Clerk (CP pattern) — never mount modal widget on About.
-            window.location.assign('./speak-with-clerk.html?v=20261017-meet-clerk-1&from=about-unity');
+            return false;
         }
+        window.openClerkFromAbout = openClerkFromAbout;
+
+        (function bindAboutMeetClerk() {
+            function bind(el) {
+                if (!el || el.__ueMeetClerkBound) return;
+                el.__ueMeetClerkBound = true;
+                el.addEventListener('click', openClerkFromAbout);
+            }
+            function run() {
+                bind(document.getElementById('aboutMeetClerkBtn'));
+                document.querySelectorAll('[data-ue-meet-clerk="1"], a.clerk-side, button.clerk-side').forEach(bind);
+            }
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', run);
+            } else {
+                run();
+            }
+        })();
 
         function openTeamHeroModal() {
             const teamWindow = window.open(

@@ -1,3 +1,10 @@
+// =============================================================================
+// UNITY ENERGY — Partner / Investor private 6-digit codes
+// Maxwellian ops workflow (open file / install code / new venue):
+//   Maxwellian/Unity/Library/Systems/WORKFLOW_UnityEnergy_Partner_Investor_Password_and_Venue_Ops.md
+// Alias: "Open the password file for the Unity website"
+// SoT only: eWebmaster/UnityEnergy/passwords.js  → promote to uewebsite on command
+// =============================================================================
 // Unity Energy Customer Portal - Access Configuration
 // =====================================================
 // Passwordless + domain-locked portal access:
